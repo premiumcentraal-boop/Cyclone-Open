@@ -76,6 +76,19 @@ class OpenProfileUiTest {
     }
 
     @Test
+    fun liveControlAndSettingsExposeOnlyAvailableActions() {
+        compose.onNodeWithText("Live").performClick()
+        compose.onNodeWithText("No guest connected").assertIsDisplayed()
+        compose.onNodeWithText("Open Aurora").performClick()
+        compose.onNodeWithText("Return to Android Home").assertIsDisplayed()
+        compose.onNodeWithText("Close").performClick()
+        compose.onNodeWithText("Settings").performClick()
+        compose.onNodeWithText("Storage and privacy").assertIsDisplayed()
+        compose.onNodeWithText("Show upstream license").performClick()
+        compose.onNodeWithText("MIT License", substring = true).assertExists()
+    }
+
+    @Test
     fun selectedDraftAndActionsHaveAccessibilitySemanticsWithReducedMotion() {
         val renamed = AtomicBoolean()
         val phone = PhoneRecord(UUID.randomUUID().toString(), "Harbor", RuntimeKind.LOCAL_VM, "image", 3072)

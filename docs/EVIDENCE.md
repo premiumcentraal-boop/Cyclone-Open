@@ -92,3 +92,7 @@ Runtime Doctor now inspects the selected draft's private directory and persisted
 ## 29 November 2026 — draft stages and startup recovery
 
 Draft creation and restore record approval validation, profile storage preparation and registry publication stages. Recovery records the final observed stage for interrupted operations without promoting them to success. The storage journal independently reports retained committed volumes, cleared unfinished preparations and checks deferred to preserve unexpected data. The gallery and Aurora link to recovery details in Runtime Doctor. [Source provenance](UPSTREAM.md#coverage-checklist)
+
+## 29 November 2026 — controller destinations
+
+The five-destination app shell adds Live Control and Settings. Live Control reports no guest connection and offers host-owned Aurora and runtime readiness. Settings shows local data handling, motion behavior and the actual bundled MIT notice. The Phones gallery filters drafts by name. Screenshot review, manual TalkBack and a real viewer remain open.
