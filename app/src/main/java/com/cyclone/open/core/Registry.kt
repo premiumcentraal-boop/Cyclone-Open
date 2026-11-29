@@ -72,6 +72,12 @@ internal interface PhoneRuntime {
     fun status(): RuntimeStatus
     suspend fun step(stage: SwitchStage, lease: GenerationLease): RuntimeStepResult
 }
+internal object RuntimeRouter {
+    fun resolve(kind: RuntimeKind): PhoneRuntime = when (kind) {
+        RuntimeKind.HOST -> HostRuntime
+        RuntimeKind.LOCAL_VM, RuntimeKind.REMOTE_VM -> UnavailableRuntime(kind)
+    }
+}
 internal object HostRuntime : PhoneRuntime {
     override fun status() = RuntimeStatus(RuntimeState.HOST_AVAILABLE, "Current Android user")
     override suspend fun step(stage: SwitchStage, lease: GenerationLease) =

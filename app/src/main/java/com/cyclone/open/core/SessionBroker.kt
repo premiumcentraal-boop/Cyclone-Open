@@ -28,6 +28,9 @@ internal class SessionBroker(private val elapsedMillis: () -> Long = SystemClock
     fun isActive(lease: GenerationLease): Boolean = current()?.proof?.lease == lease
 
     @Synchronized
+    fun displayFor(lease: GenerationLease): DisplayProof? = current()?.proof?.takeIf { it.lease == lease }
+
+    @Synchronized
     fun accept(envelope: InputEnvelope): Boolean {
         val current = current() ?: return false
         if (envelope.sessionId != current.proof.sessionId || envelope.lease != current.proof.lease ||

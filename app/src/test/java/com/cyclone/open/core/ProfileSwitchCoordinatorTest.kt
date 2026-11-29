@@ -7,6 +7,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.IOException
 import java.util.UUID
 
 class ProfileSwitchCoordinatorTest {
@@ -100,6 +101,40 @@ class ProfileSwitchCoordinatorTest {
             assertEquals(RuntimeState.NOT_IMPLEMENTED, UnavailableRuntime(kind).status().state)
             assertTrue(controller.accepts(host))
         }
+    }
+
+    @Test
+    fun repeatedRequestAndConflictingReuseNeverSendAnotherRuntimeStep() = runBlocking {
+        val journal = MemoryJournal()
+        val request = SwitchRequest(UUID.randomUUID(), PhoneTarget.Host, 0)
+        var steps = 0
+        val controller = ProfileSwitchCoordinator(journal, runtimeFor = { testRuntime { _, lease ->
+            steps++
+            RuntimeStepResult.Verified(lease)
+        } })
+        val original = controller.submit(request)
+        assertEquals(original, controller.submit(request))
+        assertEquals(RuntimeStepResult.Rejected(SwitchFailure.REQUEST_CONFLICT), controller.submit(request.copy(target = local)))
+        assertEquals(RuntimeStepResult.Rejected(SwitchFailure.STALE_GENERATION), controller.submit(request.copy(id = UUID.randomUUID())))
+        assertEquals(3, steps)
+    }
+
+    @Test
+    fun failedFinalJournalWriteLeavesRequestRecoverableWithoutRepeatingSideEffects() = runBlocking {
+        val stable = MemoryJournal()
+        val fault = object : SwitchJournal by stable {
+            override fun write(state: SwitchState) {
+                if (state.pending == null) throw IOException("Injected final publication failure")
+                stable.write(state)
+            }
+        }
+        val request = SwitchRequest(UUID.randomUUID(), PhoneTarget.Host, 0)
+        val failure = runCatching { ProfileSwitchCoordinator(fault).submit(request) }.exceptionOrNull()
+        assertTrue(failure is IOException)
+        assertEquals(request, stable.read().lastRequest)
+        val recovered = ProfileSwitchCoordinator(stable, runtimeFor = { error("Interrupted requests must not run again") })
+        assertEquals(RuntimeStepResult.Rejected(SwitchFailure.INTERRUPTED), recovered.submit(request))
+        assertNull(stable.read().pending)
     }
 
     private class MemoryJournal : SwitchJournal {
