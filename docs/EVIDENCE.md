@@ -132,3 +132,7 @@ CI verifies the built APK signature, exact source SHA, `com.cyclone.open` packag
 | Signed managed images | `c58b038ed9be4d45e6b8228f43fe8e260b5cd943` | [Build #23](https://github.com/premiumcentraal-boop/Cyclone-Open/actions/runs/46213037037) |
 
 The stacked PR descriptions record exact checks after CI finishes for each later slice.
+
+## 29 November 2026 — adaptive controller
+
+The glass controller uses the Android appearance setting and maintains the existing reduced-motion preference. Instrumentation covers all five destinations at 320 dp and 150% text size, plus host escape on the 360 dp dark layout. CI captures real Android controller screenshots for review. These controller tests leave guest execution and physical TalkBack acceptance open.

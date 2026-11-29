@@ -1,6 +1,6 @@
 # Milestone status
 
-Baseline for 29 November 2026 is the exact PR #7 head `435a4438b6d00b8c4c1110d19d31bac1202287fb`. Build #18 passed with 22 JVM tests, eight Python tests, 33 Android 15 emulator tests and both force-stop phases. Physical acceptance and guest execution remain `NOT_RUN`. [Build #18](https://github.com/premiumcentraal-boop/Cyclone-Open/actions/runs/46175197936)
+Baseline for 29 November 2026 is the exact PR #16 head `5527fc4e8a5356e67046c2661f2330a00a32d77f`. Build #27 passed with 30 JVM tests, 14 Python tests, 36 Android 15 emulator tests and both force-stop phases. Physical acceptance and guest execution remain `NOT_RUN`. [Build #27](https://github.com/premiumcentraal-boop/Cyclone-Open/actions/runs/46213888384)
 
 `CI_VERIFIED` closes the milestone at its source and CI scope. `PARTIAL` records usable implementation with unmet gates. `BLOCKED_HARDWARE` records a required device or host that is unavailable. `NOT_RUN` records work with no implementation evidence. The qualification matrix tracks individual tests and the machine-readable backlog tracks dependencies. [Qualification matrix](QUALIFICATION_MATRIX.csv) · [Backlog](TASK_BACKLOG.json)
 
@@ -8,7 +8,7 @@ Baseline for 29 November 2026 is the exact PR #7 head `435a4438b6d00b8c4c1110d19
 | --- | --- | --- | --- |
 | M00 | Preserve green APK baseline | CI_VERIFIED | Original build #3 APK archive, SHA and signer verified. Owner-signed update and physical install pending. [Baseline](EVIDENCE.md#28-november-2026--m00--b001-baseline-verification) |
 | M01 | Core hardening | CI_VERIFIED | Android registry, grants, corruption, activity recreation, force-stop, transaction and disk-full checks passed. [Registry evidence](EVIDENCE.md#28-november-2026--m01-registry-and-document-grants) |
-| M02 | Premium interface | PARTIAL | The five-destination shell includes a searchable gallery, disconnected Live Control and local settings. Screenshot and manual TalkBack review remain open. [UI evidence](EVIDENCE.md#29-november-2026--controller-destinations) |
+| M02 | Premium interface | PARTIAL | The controller adds system light and dark palettes and compact large-font navigation checks. Exact-head screenshot review and physical TalkBack remain open. [UI evidence](EVIDENCE.md#29-november-2026--adaptive-controller) |
 | M03 | Typed lifecycle and runtime | PARTIAL | Persisted switch stages require target-bound display evidence. Input leases enforce scope, expiry and replay protection. Actual lifecycle transport remains open. [Contract evidence](EVIDENCE.md#29-november-2026--runtime-and-native-workspace-boundaries) |
 | M04 | Native workspace | PARTIAL | Reports the current Android workspace and offers an Android-owned settings handoff. Authorized two-user switching, app provisioning and return remain open. [Contract evidence](EVIDENCE.md#29-november-2026--runtime-and-native-workspace-boundaries) |
 | M05 | Pixel feasibility | BLOCKED_HARDWARE | Needs an ADB-authorized Pixel 8, observable firmware support and a supported AVF capability test. [Lab plan](RUNTIME_QUALIFICATION.md) |

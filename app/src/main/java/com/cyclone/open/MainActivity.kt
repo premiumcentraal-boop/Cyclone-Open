@@ -42,10 +42,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private val mint = OpenGlass.Mint
-private val bg = OpenGlass.Background
-private val panel = OpenGlass.Panel
-private val muted = OpenGlass.Muted
 private enum class Page(val label: String, val title: String, val icon: String) {
     PHONES("Phones", "Your phones", "▣"),
     LIVE("Live", "Live control", "▷"),
@@ -65,7 +61,10 @@ class MainActivity : ComponentActivity() {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun OpenScreen(activity: ComponentActivity, controller: OpenRegistryViewModel) {
+internal fun OpenScreen(activity: ComponentActivity, controller: OpenRegistryViewModel) {
+    val colors = MaterialTheme.colorScheme
+    val mint = colors.primary
+    val muted = colors.onSurfaceVariant
     val switcher = remember { AtomicSwitchJournal.coordinator(activity) }
     val registry by controller.registry.collectAsState()
     val operation by controller.operation.collectAsState()
@@ -149,11 +148,11 @@ private fun OpenScreen(activity: ComponentActivity, controller: OpenRegistryView
         activity.startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
     Scaffold(
-        containerColor=bg,
+        containerColor=colors.background,
         floatingActionButton = {
             ExtendedFloatingActionButton(onClick = { auroraOpen = true }) { Text("Aurora") }
         },
-        bottomBar={ NavigationBar(containerColor=panel) {
+        bottomBar={ NavigationBar(containerColor=colors.surface) {
             Page.entries.forEach { p ->
                 NavigationBarItem(selected=page==p,onClick={
                     page=p
