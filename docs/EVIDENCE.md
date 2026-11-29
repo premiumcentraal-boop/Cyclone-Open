@@ -100,3 +100,7 @@ The five-destination app shell adds Live Control and Settings. Live Control repo
 ## 29 November 2026 — runtime and native workspace boundaries
 
 The switch coordinator requires matching display evidence after the initial frame and input path agree. Its in-process input broker validates device, generation, session ID, expiry and sequence. Process restart and uncertain guest switches return to the host without reusing an earlier guest lease. The production guest adapters remain unavailable. Runtime Doctor identifies the current Android user kind. A typed Android-owned settings handoff has an explicit fallback and exposes no privileged provisioning. Actual two-user switching, isolation and capability measurement remain open.
+
+## 29 November 2026 — signed managed images
+
+The offline repository checks exact signed manifest bytes, owner-supplied trust and revocation, ABI and backend compatibility, signed sizes and container shape. It publishes a synced read-only copy within a configured quota. Local tests use ephemeral signature fixtures, tampering, an incompatible manifest, ENOSPC and interrupted staging. The app's imported Android references remain unqualified. [Managed images](MANAGED_IMAGES.md)
