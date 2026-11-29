@@ -21,13 +21,15 @@ import java.util.UUID
 internal enum class ControllerAction { CREATE_DRAFT, RESTORE_DRAFT, SAVE_BACKUP, REMOVE_BACKUP, RETURN_HOME }
 internal enum class RunStatus { STARTED, SUCCEEDED, FAILED, INTERRUPTED }
 internal enum class RunReason { NONE, STORAGE_FULL, REVIEW_REQUIRED, IO_FAILURE, INTERRUPTED, OPERATION_FAILED }
+internal enum class DraftStage { VALIDATING_APPROVAL, PREPARING_VOLUME, PUBLISHING_DRAFT }
 
 internal data class LifecycleRun(
     val id: UUID,
     val action: ControllerAction,
     val observedAt: Instant,
     val status: RunStatus,
-    val reason: RunReason = RunReason.NONE
+    val reason: RunReason = RunReason.NONE,
+    val stages: List<DraftStage> = emptyList()
 )
 
 internal class DiagnosticsRegistry(base: File, private val now: () -> Instant = Instant::now) {
@@ -58,6 +60,17 @@ internal class DiagnosticsRegistry(base: File, private val now: () -> Instant = 
     }
 
     @Synchronized
+    fun checkpoint(id: UUID, stage: DraftStage) {
+        val runs = read()
+        val index = runs.indexOfFirst { it.id == id && it.status == RunStatus.STARTED }
+        if (index < 0) return
+        val run = runs[index]
+        require(run.action == ControllerAction.CREATE_DRAFT || run.action == ControllerAction.RESTORE_DRAFT)
+        require(stage.ordinal == run.stages.size)
+        write(runs.toMutableList().apply { set(index, run.copy(observedAt = now(), stages = run.stages + stage)) })
+    }
+
+    @Synchronized
     fun finish(id: UUID, status: RunStatus, reason: RunReason) {
         require(status != RunStatus.STARTED)
         val runs = read()
@@ -85,13 +98,22 @@ internal class DiagnosticsRegistry(base: File, private val now: () -> Instant = 
         require(array.length() <= MAX_RECORDS)
         return (0 until array.length()).map { index ->
             val value = array.getJSONObject(index)
-            require(value.keys().asSequence().toSet() == setOf("id", "action", "at", "status", "reason"))
+            val fields = setOf("id", "action", "at", "status", "reason")
+            val keys = value.keys().asSequence().toSet()
+            require(keys == fields || keys == fields + "stages")
             val id = value.get("id") as String
             require(Rules.validId(id))
+            val action = ControllerAction.valueOf(value.get("action") as String)
+            val stages = if (value.has("stages")) value.getJSONArray("stages").let { stageValues ->
+                require(stageValues.length() <= DraftStage.entries.size)
+                (0 until stageValues.length()).map { DraftStage.valueOf(stageValues.get(it) as String) }
+            } else emptyList()
+            require(stages == DraftStage.entries.take(stages.size))
+            require(stages.isEmpty() || action == ControllerAction.CREATE_DRAFT || action == ControllerAction.RESTORE_DRAFT)
             LifecycleRun(
-                UUID.fromString(id), ControllerAction.valueOf(value.get("action") as String),
+                UUID.fromString(id), action,
                 Instant.parse(value.get("at") as String), RunStatus.valueOf(value.get("status") as String),
-                RunReason.valueOf(value.get("reason") as String)
+                RunReason.valueOf(value.get("reason") as String), stages
             )
         }.also { records -> require(records.map { it.id }.toSet().size == records.size) }
     }
@@ -100,6 +122,7 @@ internal class DiagnosticsRegistry(base: File, private val now: () -> Instant = 
         val array = JSONArray(runs.map { run ->
             JSONObject().put("id", run.id.toString()).put("action", run.action.name)
                 .put("at", run.observedAt.toString()).put("status", run.status.name).put("reason", run.reason.name)
+                .put("stages", JSONArray(run.stages.map { it.name }))
         })
         val bytes = JSONObject().put("schema", 1).put("runs", array).toString().toByteArray(Charsets.UTF_8)
         val output = file.startWrite()

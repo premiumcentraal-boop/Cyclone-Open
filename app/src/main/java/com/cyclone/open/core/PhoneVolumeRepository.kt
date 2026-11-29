@@ -14,6 +14,12 @@ import java.io.File
 import java.io.IOException
 import java.util.UUID
 
+internal data class VolumeRecovery(val retained: Int = 0, val cleared: Int = 0, val deferred: Int = 0) {
+    val hasWork: Boolean get() = retained + cleared + deferred > 0
+}
+
+private enum class RecoveryResult { RETAINED, CLEARED, DEFERRED }
+
 internal class PhoneVolumeRepository(
     private val store: RegistryStore,
     private val storage: ProfileStorage,
@@ -25,9 +31,9 @@ internal class PhoneVolumeRepository(
         PhoneVolumeJournal(File(context.noBackupFilesDir, "phone-volume-pending"))
     )
 
-    fun open(): Registry = synchronized(store) {
+    fun open(report: (VolumeRecovery) -> Unit = {}): Registry = synchronized(store) {
         var registry = store.read()
-        recoverPending(registry)
+        report(recoverPending(registry))
         for (phone in registry.phones.filterNot { it.volumePrepared }) {
             registry = provision(UUID.fromString(phone.id), registry)
         }
@@ -37,7 +43,10 @@ internal class PhoneVolumeRepository(
     fun reviewDraft(catalog: ReferenceCatalog, request: DraftRequest): DraftReview =
         DraftReviews.prepare(store.read(), catalog, request)
 
-    fun publishDraft(catalog: ReferenceCatalog, approved: DraftReview): Registry = synchronized(store) {
+    fun publishDraft(
+        catalog: ReferenceCatalog, approved: DraftReview, stage: (DraftStage) -> Unit = {}
+    ): Registry = synchronized(store) {
+        stage(DraftStage.VALIDATING_APPROVAL)
         val current = store.read()
         val id = UUID.fromString(approved.instanceId)
         val existing = current.phones.firstOrNull { it.id == approved.instanceId }
@@ -59,13 +68,15 @@ internal class PhoneVolumeRepository(
         val proposed = Rules.addPhone(
             current, request.name, request.imageId, request.backend, request.memoryMiB, request.reference, approved.instanceId
         )
-        provision(id, proposed)
+        provision(id, proposed, stage)
     }
 
-    private fun provision(id: UUID, proposed: Registry): Registry {
+    private fun provision(id: UUID, proposed: Registry, stage: (DraftStage) -> Unit = {}): Registry {
+        stage(DraftStage.PREPARING_VOLUME)
         journal.begin(id)
         val committed = try {
             if (!storage.isPrepared(id)) storage.prepare(id)
+            stage(DraftStage.PUBLISHING_DRAFT)
             val updated = proposed.copy(phones = proposed.phones.map { phone ->
                 if (phone.id == id.toString()) phone.copy(volumePrepared = true) else phone
             })
@@ -83,19 +94,22 @@ internal class PhoneVolumeRepository(
         return committed
     }
 
-    private fun recoverPending(registry: Registry) {
-        journal.pending().forEach { finishRecovery(it, registry) }
-    }
-
-    private fun finishRecovery(id: UUID, registry: Registry) {
-        try {
-            reconcile(id, registry)
-        } catch (error: IOException) {
-            Log.w("PhoneVolumes", "Profile volume recovery deferred: ${error.javaClass.simpleName}")
+    private fun recoverPending(registry: Registry): VolumeRecovery = journal.pending().fold(VolumeRecovery()) { summary, id ->
+        when (finishRecovery(id, registry)) {
+            RecoveryResult.RETAINED -> summary.copy(retained = summary.retained + 1)
+            RecoveryResult.CLEARED -> summary.copy(cleared = summary.cleared + 1)
+            RecoveryResult.DEFERRED -> summary.copy(deferred = summary.deferred + 1)
         }
     }
 
-    private fun reconcile(id: UUID, registry: Registry) {
+    private fun finishRecovery(id: UUID, registry: Registry): RecoveryResult = try {
+        reconcile(id, registry)
+    } catch (error: IOException) {
+        Log.w("PhoneVolumes", "Profile volume recovery deferred: ${error.javaClass.simpleName}")
+        RecoveryResult.DEFERRED
+    }
+
+    private fun reconcile(id: UUID, registry: Registry): RecoveryResult {
         val published = registry.phones.any { it.id == id.toString() && it.volumePrepared }
         if (published) {
             if (!storage.isPrepared(id)) throw IOException("Published phone storage is missing.")
@@ -103,6 +117,7 @@ internal class PhoneVolumeRepository(
             storage.discardIncomplete(id)
         }
         journal.finish(id)
+        return if (published) RecoveryResult.RETAINED else RecoveryResult.CLEARED
     }
 }
 

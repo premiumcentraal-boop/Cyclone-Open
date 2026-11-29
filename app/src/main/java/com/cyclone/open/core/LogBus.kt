@@ -23,12 +23,12 @@ internal class LogBus(private val registry: DiagnosticsRegistry) {
         started = true
     }
 
-    suspend fun <T> track(action: ControllerAction, work: suspend () -> T): T {
+    suspend fun <T> track(action: ControllerAction, work: suspend ((DraftStage) -> Unit) -> T): T {
         startProcess()
         val id = UUID.randomUUID()
         bestEffort { registry.start(id, action) }
         try {
-            val result = work()
+            val result = work { stage -> bestEffort { registry.checkpoint(id, stage) } }
             bestEffort { registry.finish(id, RunStatus.SUCCEEDED, RunReason.NONE) }
             return result
         } catch (error: CancellationException) {

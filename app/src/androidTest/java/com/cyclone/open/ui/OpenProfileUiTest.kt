@@ -33,6 +33,7 @@ import com.cyclone.open.MainActivity
 import com.cyclone.open.core.ImageRecord
 import com.cyclone.open.core.PhoneRecord
 import com.cyclone.open.core.RuntimeKind
+import com.cyclone.open.core.VolumeRecovery
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -48,6 +49,22 @@ class OpenProfileUiTest {
         compose.onNodeWithText("Return to Android Home").assertIsDisplayed()
         compose.onNodeWithText("Close").performClick()
         compose.onNodeWithText("Return to Android Home").assertDoesNotExist()
+    }
+
+    @Test
+    fun auroraKeepsHomeAvailableWhileOfferingRecovery() {
+        val opened = AtomicBoolean()
+        compose.runOnUiThread {
+            compose.activity.setContent {
+                OpenGlass.Theme {
+                    AuroraSheet(null, true, {}, {}, {}, recovery = VolumeRecovery(deferred = 1),
+                        openOperations = { opened.set(true) })
+                }
+            }
+        }
+        compose.onNodeWithText("Return to Android Home").assertIsDisplayed()
+        compose.onNodeWithText("Review recovery").performClick()
+        assertTrue(opened.get())
     }
 
     @Test

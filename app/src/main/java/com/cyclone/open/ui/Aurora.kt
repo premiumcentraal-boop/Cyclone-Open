@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.cyclone.open.core.Registry
+import com.cyclone.open.core.VolumeRecovery
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -35,7 +36,9 @@ internal fun AuroraSheet(
     dismiss: () -> Unit,
     openAndroidHome: () -> Unit,
     selectDraft: (String) -> Unit,
-    interrupted: Boolean = false
+    interrupted: Boolean = false,
+    recovery: VolumeRecovery = VolumeRecovery(),
+    openOperations: () -> Unit = {}
 ) {
     ModalBottomSheet(onDismissRequest = dismiss) {
         LazyColumn(
@@ -49,6 +52,7 @@ internal fun AuroraSheet(
                 }
                 Button(onClick = openAndroidHome) { Text("Return to Android Home") }
                 if (interrupted) Text("The previous operation was interrupted. Review the saved drafts before retrying.", color = OpenGlass.Muted)
+                if (interrupted || recovery.hasWork) TextButton(onClick = openOperations) { Text("Review recovery") }
             }
             if (registry != null) {
                 items(registry.phones, key = { it.id }) { phone ->
