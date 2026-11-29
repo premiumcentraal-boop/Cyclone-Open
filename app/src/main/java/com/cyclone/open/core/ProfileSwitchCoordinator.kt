@@ -104,6 +104,9 @@ internal class ProfileSwitchCoordinator(
     }
 
     private suspend fun switchLocked(previous: SwitchState, request: SwitchRequest): RuntimeStepResult {
+        if (request.target != PhoneTarget.Host && sessions.isHostEscapePending()) {
+            return RuntimeStepResult.Rejected(SwitchFailure.INTERRUPTED)
+        }
         val generation = Math.addExact(previous.generation, 1)
         val lease = GenerationLease(request.target, generation)
         val runtime = runtimeFor(request.target.kind)
@@ -116,9 +119,18 @@ internal class ProfileSwitchCoordinator(
             is RuntimeStepResult.Rejected -> reserved.copy(active = safeHost(reserved), lastFailure = result.reason)
         }
         journal.write(completed.copy(lastRequest = request))
-        (result as? RuntimeStepResult.Verified)?.display?.let { sessions.bind(it, ttlMillis = 60_000) }
+        if (result is RuntimeStepResult.Verified) {
+            val display = result.display
+            if (display != null && !sessions.bind(display, ttlMillis = 60_000)) {
+                recoverLocked()
+                return RuntimeStepResult.Rejected(SwitchFailure.INTERRUPTED)
+            }
+            if (request.target == PhoneTarget.Host) sessions.confirmHost()
+        }
         return result
     }
+
+    fun beginHostEscape() = sessions.requestHostEscape()
 
     suspend fun accepts(lease: GenerationLease): Boolean = mutex.withLock {
         val state = journal.read()
@@ -126,9 +138,19 @@ internal class ProfileSwitchCoordinator(
             (lease.target.kind == RuntimeKind.HOST || sessions.isActive(lease))
     }
 
-    suspend fun acceptsInput(envelope: InputEnvelope): Boolean = mutex.withLock {
+    suspend fun acceptsInput(envelope: InputEnvelope): Boolean = mutex.withLock { acceptsInputLocked(envelope) }
+
+    suspend fun routePointer(pointer: ViewerPointer, geometry: ViewerGeometry, enqueue: (RoutedPointer) -> Unit): Boolean = mutex.withLock {
+        val point = geometry.toGuest(pointer.x, pointer.y) ?: return@withLock false
+        if (!currentInputLease(pointer.envelope)) return@withLock false
+        sessions.route(pointer.envelope) { enqueue(RoutedPointer(pointer.envelope, pointer.pointerId, pointer.action, point)) }
+    }
+
+    private fun acceptsInputLocked(envelope: InputEnvelope): Boolean = currentInputLease(envelope) && sessions.accept(envelope)
+
+    private fun currentInputLease(envelope: InputEnvelope): Boolean {
         val state = journal.read()
-        state.pending == null && state.active == envelope.lease && sessions.accept(envelope)
+        return state.pending == null && state.active == envelope.lease
     }
 
     /** An old viewer callback cannot revoke a newer committed display. */

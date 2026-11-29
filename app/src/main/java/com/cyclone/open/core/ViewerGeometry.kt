@@ -3,6 +3,17 @@ package com.cyclone.open.core
 internal enum class DisplayRotation { ZERO, CLOCKWISE_90, HALF, CLOCKWISE_270 }
 
 internal data class GuestPoint(val x: Int, val y: Int)
+internal enum class PointerAction { DOWN, MOVE, UP }
+
+internal data class ViewerPointer(
+    val envelope: InputEnvelope, val pointerId: Int, val action: PointerAction, val x: Double, val y: Double
+) {
+    init { require(pointerId in 0..31) }
+}
+
+internal data class RoutedPointer(
+    val envelope: InputEnvelope, val pointerId: Int, val action: PointerAction, val point: GuestPoint
+)
 
 internal data class ViewerGeometry(
     val viewWidth: Int,

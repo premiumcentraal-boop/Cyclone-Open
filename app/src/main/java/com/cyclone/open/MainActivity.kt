@@ -174,6 +174,8 @@ internal fun OpenScreen(activity: ComponentActivity, controller: OpenRegistryVie
         }
     }
     fun returnHome() = scope.launch {
+        switcher.beginHostEscape()
+        activity.startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         try {
             withContext(Dispatchers.IO) {
                 LogBus.get(activity).track(ControllerAction.RETURN_HOME) {
@@ -187,7 +189,6 @@ internal fun OpenScreen(activity: ComponentActivity, controller: OpenRegistryVie
         } catch (_: java.io.IOException) {
             // Android Home remains available even if the app's journal cannot be saved.
         }
-        activity.startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
     Scaffold(
         containerColor=colors.background,

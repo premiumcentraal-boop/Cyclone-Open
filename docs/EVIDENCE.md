@@ -192,3 +192,7 @@ Build #36 verified two full Android emulator users with app data isolation and r
 The node contract checks the transport-authenticated tenant, exact target and expiry before dispatch. The node owns the target-to-volume assignment and accepts ordered idempotent stages. Transport interruption leaves the stage unavailable until fresh preflight. JVM fixtures connect the existing client to an in-process gate. The server transport, persistent node driver and guest execution remain external. [Node protocol](REMOTE_SESSION_PROTOCOL.md)
 
 Build #37 passed both CI jobs for the enhanced native workspace adapter at `50a2219a2f80a8dbab7e39e1f2a4b56aae82c1c2`. [Native CI](https://github.com/premiumcentraal-boop/Cyclone-Open/actions/runs/46222603034)
+
+## 29 November 2026 — viewer input and Aurora escape
+
+Aurora revokes active guest input before launching Android Home and confirms host routing separately. In-flight display confirmation cannot bind a new guest session during host escape. A typed pointer route maps coordinates and checks the active session, device, generation and sequence before local enqueue. The software test repeats 100 fixture switches and rejects stale, out-of-frame and replayed input. Live frames, audio, frozen-guest measurements and real switch trials remain external.

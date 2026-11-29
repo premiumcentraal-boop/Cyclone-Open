@@ -14,15 +14,30 @@ internal class SessionBroker(private val elapsedMillis: () -> Long = SystemClock
         val grants: Set<ViewerPeripheral> = emptySet()
     )
     private var active: Active? = null
+    private var hostEscape = false
 
     @Synchronized
-    fun bind(proof: DisplayProof, ttlMillis: Long) {
+    fun bind(proof: DisplayProof, ttlMillis: Long): Boolean {
         require(ttlMillis in 1..MAX_LEASE_MILLIS)
+        if (hostEscape) return false
         active = Active(proof, Math.addExact(elapsedMillis(), ttlMillis))
+        return true
     }
 
     @Synchronized
     fun revoke() { active = null }
+
+    @Synchronized
+    fun requestHostEscape() {
+        hostEscape = true
+        active = null
+    }
+
+    @Synchronized
+    fun isHostEscapePending() = hostEscape
+
+    @Synchronized
+    fun confirmHost() { hostEscape = false }
 
     @Synchronized
     fun isActive(lease: GenerationLease): Boolean = current()?.proof?.lease == lease
@@ -36,6 +51,14 @@ internal class SessionBroker(private val elapsedMillis: () -> Long = SystemClock
         if (envelope.sessionId != current.proof.sessionId || envelope.lease != current.proof.lease ||
             envelope.sequence <= current.lastInput) return false
         active = current.copy(lastInput = envelope.sequence)
+        return true
+    }
+
+    /** A local enqueue completes in the same critical section as input authorization. */
+    @Synchronized
+    fun route(envelope: InputEnvelope, enqueue: () -> Unit): Boolean {
+        if (!accept(envelope)) return false
+        enqueue()
         return true
     }
 
