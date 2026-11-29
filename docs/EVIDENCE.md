@@ -140,3 +140,7 @@ The glass controller uses the Android appearance setting and maintains the exist
 ## 29 November 2026 — durable switch receipts
 
 Switch intents persist a request ID, target and expected generation before runtime steps. Recovery reuses a completed host receipt and rejects interrupted work, conflicting IDs and stale generations without repeating the side effect. A failed final journal publication is injected in the JVM tests. The Android test reopens an actual AtomicFile. Guest adapters still resolve to unavailable in production.
+
+## 29 November 2026 — native Android user isolation
+
+The dedicated CI emulator test checks whether the system image supports a second full Android user. When supported, it installs the controller and test packages into that user, checks private file isolation, switches back, and verifies the original data. A single-user emulator produces an explicit `NOT_RUN` report. Physical settings navigation, an authorized companion and all guest execution remain open.
