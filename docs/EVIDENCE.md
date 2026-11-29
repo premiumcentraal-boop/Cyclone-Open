@@ -137,6 +137,8 @@ The stacked PR descriptions record exact checks after CI finishes for each later
 
 The glass controller uses the Android appearance setting and maintains the existing reduced-motion preference. Instrumentation covers all five destinations at 320 dp and 150% text size, plus host escape on the 360 dp dark layout. CI captures real Android controller screenshots for review. These controller tests leave guest execution and physical TalkBack acceptance open.
 
+Build #35 verified the full-width compact menu and selected navigation semantics. Visual review confirmed complete labels at 320 dp and 150% text and an unbroken five-item bar in the 360 dp dark view. Both verified captures are in the Android 15 artifact. [Build #35](https://github.com/premiumcentraal-boop/Cyclone-Open/actions/runs/46219724808) · [Screenshot evidence](https://github.com/premiumcentraal-boop/Cyclone-Open/actions/runs/46219724808/artifacts/15293810822)
+
 ## 29 November 2026 — durable switch receipts
 
 Switch intents persist a request ID, target and expected generation before runtime steps. Recovery reuses a completed host receipt and rejects interrupted work, conflicting IDs and stale generations without repeating the side effect. A failed final journal publication is injected in the JVM tests. The Android test reopens an actual AtomicFile. Guest adapters still resolve to unavailable in production.
@@ -155,18 +157,28 @@ The host image repository adds publisher-signed HTTPS sources, bounded range res
 
 Build #31 passed both jobs and supplied valid light and dark screenshot PNGs. Visual review identified that 150% text could split labels in the five-item bottom bar. The subsequent compact layout uses a full-width navigation menu. [Build #31](https://github.com/premiumcentraal-boop/Cyclone-Open/actions/runs/46218881971)
 
+The same run verified the M07 host repository acceptance. Fixture signatures bind publisher, source, release, license and image bytes. Tests reject invalid publisher signatures and ranges, preserve publication through failures, and enforce quotas. The added loopback test exercises real certificate validation and redirect rejection with a fixture issuer. No externally approved production image or Android activation was tested.
+
 ## 29 November 2026 — paired-node client and disconnect recovery
 
 The client pins the HTTPS peer certificate alongside platform trust validation. A short-lived tenant-scoped grant stays out of the protocol body. The reply must repeat the exact request and carry valid display proof for attachment. A disconnect invalidates only the active matching display. JVM fixtures exercise wrong-tenant grants, reply scope and late disconnect callbacks. No production node is paired. [Node protocol](REMOTE_SESSION_PROTOCOL.md)
+
+Build #32 passed both jobs at the scoped viewer client head. [Exact CI](https://github.com/premiumcentraal-boop/Cyclone-Open/actions/runs/46219092081)
 
 ## 29 November 2026 — restore storage admission
 
 The cold-file restore checks signed archive metadata, the target quota and actual free space before copying volume bytes. An injected `ENOSPC` after partial writes leaves the original archive and committed file untouched. The same archive restores successfully on retry. Guest-volume recovery and soak tests remain open. [Cold backup](COLD_BACKUP.md)
 
+Build #33 passed both jobs at the restore budget head. [Exact CI](https://github.com/premiumcentraal-boop/Cyclone-Open/actions/runs/46219340595)
+
 ## 29 November 2026 — app workflow coverage
 
 The offline app workflow assessor validates catalog and runtime scope, distinct package, version and action combinations and pinned captures. Local fixtures cover a full set of 100 cases, incomplete evidence and duplicate definitions or captures. Guest execution, Google Play rights, and certification remain `NOT_RUN`. [App workflow scope](ECOSYSTEM_QUALIFICATION.md#app-workflow-coverage)
 
+Build #34 passed on the same commit after the emulator job was retried following Maven Central rate limiting. [Exact CI](https://github.com/premiumcentraal-boop/Cyclone-Open/actions/runs/46219405398)
+
 ## 29 November 2026 — release acceptance boundaries
 
 The Android controller emulator reinstalls the same APK between force-stop phases to check storage preservation. It then uninstalls the controller and verifies removal in the system user. Reference review exposes source domains and date with runtime compatibility status in its own row. Virtual hardware evidence now requires the image digest, while stock hardware uses its reviewed firmware scope. Cross-version owner signing, physical tests and guest execution remain open. [CI signing](DEBUG_SIGNING.md) · [Fleet plan](FLEET_QUALIFICATION.md)
+
+Build #35 passed at `b0f6f13a8280b745436045c9236695cc26180030` with 35 JVM tests, 19 offline Python tests, 39 connected Android cases and both force-stop phases. All three native user phases, both screenshot cases and reinstall and uninstall passed. Verification and instrumentation archive digests matched. Lint reported eight warnings and zero errors. The report records `TEST_BUILD_KEY`, and the owner key remained unavailable. [Verification](https://github.com/premiumcentraal-boop/Cyclone-Open/actions/runs/46219724808/artifacts/15293715550) · [Android evidence](https://github.com/premiumcentraal-boop/Cyclone-Open/actions/runs/46219724808/artifacts/15293810822)

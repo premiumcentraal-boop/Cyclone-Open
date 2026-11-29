@@ -1,16 +1,21 @@
 import errno
 from datetime import date
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from io import BytesIO
 import json
 from pathlib import Path
 import subprocess
+import ssl
 import tempfile
+import threading
 import unittest
+from urllib.error import HTTPError
+from urllib.request import HTTPSHandler, ProxyHandler, build_opener
 from unittest.mock import patch
 import zipfile
 
 from launch_plan import file_digest
-from download_images import download
+from download_images import NoRedirect, download
 from managed_images import stage, verify_image, verify_manifest
 
 
@@ -121,6 +126,51 @@ class ManagedImagesTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "range"):
             download(cache, self.repository, signed, 4096, date(2026, 10, 1), opener=bad_range)
         self.assertFalse(self.repository.exists())
+
+    def test_verified_loopback_https_transfer_rejects_redirect_before_publish(self):
+        certificate = self.root / "https-fixture.pem"
+        key = self.root / "https-fixture-key.pem"
+        self.openssl("req", "-x509", "-newkey", "rsa:2048", "-noenc", "-days", "1", "-subj", "/CN=127.0.0.1",
+                     "-addext", "subjectAltName=IP:127.0.0.1", "-keyout", key, "-out", certificate)
+        data = self.image.read_bytes()
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                if self.path == "/redirect":
+                    self.send_response(302)
+                    self.send_header("Location", "/image")
+                    self.end_headers()
+                    return
+                self.send_response(200)
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+
+            def log_message(self, format, *args):
+                pass
+
+        with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
+            tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+            tls.load_cert_chain(certificate, key)
+            server.socket = tls.wrap_socket(server.socket, server_side=True)
+            runner = threading.Thread(target=server.serve_forever, daemon=True)
+            runner.start()
+            try:
+                source = f"https://127.0.0.1:{server.server_port}"
+                context = ssl.create_default_context(cafile=str(certificate))
+                opener = build_opener(ProxyHandler({}), HTTPSHandler(context=context), NoRedirect())
+                cache, minimum = self.root / "downloads", date(2026, 10, 1)
+                redirected = self.signed(schema=2, source_url=f"{source}/redirect")
+                with self.assertRaises(HTTPError) as error:
+                    download(cache, self.repository, redirected, 4096, minimum, opener=opener)
+                self.assertEqual(302, error.exception.code)
+                self.assertFalse(self.repository.exists())
+                signed = self.signed(schema=2, source_url=f"{source}/image")
+                name = download(cache, self.repository, signed, 4096, minimum, opener=opener)
+                self.assertEqual(file_digest(self.image), file_digest(self.repository / name / "image.bin"))
+            finally:
+                server.shutdown()
+                runner.join()
 
 
 def make_response(status, headers, payload):
