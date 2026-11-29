@@ -30,7 +30,9 @@ internal data class GenerationLease(val target: PhoneTarget, val generation: Lon
 
 internal enum class SwitchStage { PREFLIGHT, PREPARE, CONFIRM }
 
-internal enum class SwitchFailure { NOT_IMPLEMENTED, WRONG_TARGET, STALE_GENERATION, DISPLAY_UNVERIFIED, TIMEOUT, INTERRUPTED }
+internal enum class SwitchFailure {
+    NOT_IMPLEMENTED, WRONG_TARGET, STALE_GENERATION, DISPLAY_UNVERIFIED, TRANSPORT_UNVERIFIED, TIMEOUT, INTERRUPTED
+}
 
 /** Emitted by a verified viewer transport after the first frame and input path agree. */
 internal data class DisplayProof(val lease: GenerationLease, val sessionId: UUID, val firstFrameSequence: Long) {

@@ -61,6 +61,7 @@ internal fun RuntimeDoctorPanel(observation: ControllerObservation?, busy: Boole
         Text("Guest readiness", style = MaterialTheme.typography.titleLarge)
         Text("Local VM (Pixel AVF) · ${local.availability.label()}")
         Text("Remote VM (Cuttlefish) · ${remote.availability.label()}")
+        Text("Genuine Android device · Connection unavailable")
         local.gates.forEach { (gate, status) ->
             val remoteStatus = remote.gates.getValue(gate)
             val result = if (status == remoteStatus) status.label() else "Local ${status.label()} · Remote ${remoteStatus.label()}"
