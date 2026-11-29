@@ -104,7 +104,19 @@
         "M07"
       ],
       "status": "PARTIAL",
-      "evidence": "MILESTONES.md"
+      "evidence": "MILESTONES.md",
+      "external_checks": [
+        {
+          "id": "EXT09A",
+          "status": "BLOCKED",
+          "unblock": "Provide an owner-authorized Linux host with working KVM, matched pinned host and guest artifacts for its ABI, a reviewed node deployment with TLS certificate and tenant credentials, and a qualified Cuttlefish driver. Measure real start, stop, reconnect, and per-device storage."
+        },
+        {
+          "id": "EXT09B",
+          "status": "BLOCKED",
+          "unblock": "Provide private authorized connectivity to the deployed node and a reviewed TLS-authenticated WebRTC or equivalent session transport. Verify first frame, routed input, credential expiry and reconnection against a real remote guest."
+        }
+      ]
     },
     {
       "id": "M10",

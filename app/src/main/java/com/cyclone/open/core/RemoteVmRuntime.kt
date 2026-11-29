@@ -12,7 +12,14 @@ internal data class NodeSwitchRequest(
     val lease: GenerationLease,
     val stage: SwitchStage,
     val requestId: UUID
-)
+) {
+    companion object {
+        fun forStage(scope: NodeScope, lease: GenerationLease, stage: SwitchStage): NodeSwitchRequest {
+            val idempotency = "${scope.tenant}/${scope.node}/${scope.backendDigest}/${lease.target.id}/${lease.generation}/$stage"
+            return NodeSwitchRequest(scope, lease, stage, UUID.nameUUIDFromBytes(idempotency.toByteArray(Charsets.UTF_8)))
+        }
+    }
+}
 
 internal enum class NodeSwitchOutcome { PREFLIGHTED, PREPARED, DISPLAY_ATTACHED, UNAVAILABLE }
 
@@ -36,8 +43,7 @@ internal class RemoteVmRuntime(
 
     override suspend fun step(stage: SwitchStage, lease: GenerationLease): RuntimeStepResult {
         if (lease.target.kind != RuntimeKind.REMOTE_VM) return RuntimeStepResult.Rejected(SwitchFailure.WRONG_TARGET)
-        val idempotency = "${scope.tenant}/${scope.node}/${scope.backendDigest}/${lease.target.id}/${lease.generation}/$stage"
-        val request = NodeSwitchRequest(scope, lease, stage, UUID.nameUUIDFromBytes(idempotency.toByteArray(Charsets.UTF_8)))
+        val request = NodeSwitchRequest.forStage(scope, lease, stage)
         val reply = try { channel.exchange(request) } catch (_: IOException) {
             return RuntimeStepResult.Rejected(SwitchFailure.TRANSPORT_UNVERIFIED)
         }

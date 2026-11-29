@@ -186,3 +186,9 @@ Build #35 passed at `b0f6f13a8280b745436045c9236695cc26180030` with 35 JVM tests
 ## 29 November 2026 — native workspace acceptance
 
 Build #36 verified two full Android emulator users with app data isolation and return. The extended fixture exercises the actual registry and volume store using the same logical draft ID in both native users. The controller uses Android's current user and unlock state to decide whether it can dispatch Android Settings. Native user tests do not boot a Cyclone guest. [Build #36](https://github.com/premiumcentraal-boop/Cyclone-Open/actions/runs/46220343452)
+
+## 29 November 2026 — remote node admission
+
+The node contract checks the transport-authenticated tenant, exact target and expiry before dispatch. The node owns the target-to-volume assignment and accepts ordered idempotent stages. Transport interruption leaves the stage unavailable until fresh preflight. JVM fixtures connect the existing client to an in-process gate. The server transport, persistent node driver and guest execution remain external. [Node protocol](REMOTE_SESSION_PROTOCOL.md)
+
+Build #37 passed both CI jobs for the enhanced native workspace adapter at `50a2219a2f80a8dbab7e39e1f2a4b56aae82c1c2`. [Native CI](https://github.com/premiumcentraal-boop/Cyclone-Open/actions/runs/46222603034)
