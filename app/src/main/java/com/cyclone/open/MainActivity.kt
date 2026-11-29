@@ -12,12 +12,16 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -50,6 +54,42 @@ private enum class Page(val label: String, val title: String, val icon: String) 
     SETTINGS("Settings", "App settings", "⚙")
 }
 private enum class DialogKind { CREATE, RESTORE, REMOVE_BACKUP, RENAME, REMOVE_PHONE, REMOVE_IMAGE, IMPORT }
+
+@Composable
+private fun ControllerNavigation(page: Page, navigate: (Page) -> Unit) {
+    val background = MaterialTheme.colorScheme.surface
+    BoxWithConstraints {
+        if (maxWidth / LocalDensity.current.fontScale < 285.dp) {
+            var expanded by rememberSaveable { mutableStateOf(false) }
+            Surface(color = background) {
+                Column(Modifier.fillMaxWidth().navigationBarsPadding()) {
+                    if (expanded) Column(Modifier.heightIn(max = 280.dp).verticalScroll(rememberScrollState()).selectableGroup()) {
+                        Page.entries.forEach { destination ->
+                            val selected = destination == page
+                            Text(destination.label, Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(selected = selected, role = Role.Tab) {
+                                expanded = false
+                                navigate(destination)
+                            }.padding(horizontal = 24.dp, vertical = 10.dp),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)
+                        }
+                    }
+                    TextButton(onClick = { expanded = !expanded }, modifier = Modifier.fillMaxWidth()) {
+                        Text(if (expanded) "Close navigation" else "Navigation menu")
+                    }
+                }
+            }
+        } else {
+            NavigationBar(containerColor = background) {
+                Page.entries.forEach { destination ->
+                    NavigationBarItem(selected = page == destination, onClick = { navigate(destination) },
+                        icon = { Text(destination.icon, Modifier.clearAndSetSemantics { }, fontSize = 22.sp) },
+                        label = { Text(destination.label) })
+                }
+            }
+        }
+    }
+}
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -152,14 +192,10 @@ internal fun OpenScreen(activity: ComponentActivity, controller: OpenRegistryVie
         floatingActionButton = {
             ExtendedFloatingActionButton(onClick = { auroraOpen = true }) { Text("Aurora") }
         },
-        bottomBar={ NavigationBar(containerColor=colors.surface) {
-            Page.entries.forEach { p ->
-                NavigationBarItem(selected=page==p,onClick={
-                    page=p
-                    if (p == Page.HEALTH) controller.refreshHealth()
-                }, icon = { Text(p.icon, Modifier.clearAndSetSemantics { }, fontSize = 22.sp) }, label = { Text(p.label) })
-            }
-        }}
+        bottomBar = { ControllerNavigation(page) { destination ->
+            page = destination
+            if (destination == Page.HEALTH) controller.refreshHealth()
+        } }
     ) { padding ->
         val r=registry
         LazyColumn(modifier=Modifier.fillMaxSize().padding(padding),contentPadding=PaddingValues(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 88.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {

@@ -92,10 +92,13 @@ class OpenProfileUiTest {
             "Images" to "Image library", "Health" to "Node health", "Settings" to "App settings",
             "Phones" to "Your phones", "Live" to "Live control"
         )) {
-            compose.onNodeWithText(destination).assertIsDisplayed().performClick().assertIsSelected()
+            compose.onNodeWithText("Navigation menu").performClick()
+            compose.onNodeWithText(destination).assertIsDisplayed().performClick()
             compose.onNodeWithText(title).assertIsDisplayed()
         }
         compose.onNodeWithText("No guest connected").assertIsDisplayed()
+        compose.onNodeWithText("Navigation menu").performClick()
+        compose.onNodeWithText("Live").assertIsSelected()
         saveScreenshot("light-320dp-150pct-live.png")
     }
 
@@ -202,6 +205,8 @@ class OpenProfileUiTest {
             }
         }
         compose.onNodeWithText("Galaxy S22-class · Virtual reference").assertIsDisplayed()
+        compose.onNodeWithText("samsung.com", substring = true).assertExists()
+        compose.onNodeWithText("Runtime compatibility · Not run").assertExists()
         compose.onNodeWithText("Local VM · Guest backend unavailable").assertIsDisplayed()
     }
 

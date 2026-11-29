@@ -153,6 +153,8 @@ Build #30 reported capability for four Android users and passed the three isolat
 
 The host image repository adds publisher-signed HTTPS sources, bounded range resume, a minimum patch policy and quota checks before final immutable publication. Local tests exercise an interrupted response, correct resume, malformed ranges, rejected cleartext and duplicate publication. The controller screenshot step captures after reinstall and checks PNG signatures before upload.
 
+Build #31 passed both jobs and supplied valid light and dark screenshot PNGs. Visual review identified that 150% text could split labels in the five-item bottom bar. The subsequent compact layout uses a full-width navigation menu. [Build #31](https://github.com/premiumcentraal-boop/Cyclone-Open/actions/runs/46218881971)
+
 ## 29 November 2026 — paired-node client and disconnect recovery
 
 The client pins the HTTPS peer certificate alongside platform trust validation. A short-lived tenant-scoped grant stays out of the protocol body. The reply must repeat the exact request and carry valid display proof for attachment. A disconnect invalidates only the active matching display. JVM fixtures exercise wrong-tenant grants, reply scope and late disconnect callbacks. No production node is paired. [Node protocol](REMOTE_SESSION_PROTOCOL.md)
@@ -164,3 +166,7 @@ The cold-file restore checks signed archive metadata, the target quota and actua
 ## 29 November 2026 — app workflow coverage
 
 The offline app workflow assessor validates catalog and runtime scope, distinct package, version and action combinations and pinned captures. Local fixtures cover a full set of 100 cases, incomplete evidence and duplicate definitions or captures. Guest execution, Google Play rights, and certification remain `NOT_RUN`. [App workflow scope](ECOSYSTEM_QUALIFICATION.md#app-workflow-coverage)
+
+## 29 November 2026 — release acceptance boundaries
+
+The Android controller emulator reinstalls the same APK between force-stop phases to check storage preservation. It then uninstalls the controller and verifies removal in the system user. Reference review exposes source domains and date with runtime compatibility status in its own row. Virtual hardware evidence now requires the image digest, while stock hardware uses its reviewed firmware scope. Cross-version owner signing, physical tests and guest execution remain open. [CI signing](DEBUG_SIGNING.md) · [Fleet plan](FLEET_QUALIFICATION.md)

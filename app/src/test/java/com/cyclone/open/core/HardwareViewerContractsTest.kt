@@ -15,7 +15,8 @@ class HardwareViewerContractsTest {
         val now = Instant.parse("2026-11-29T12:00:00Z")
         val instance = UUID.randomUUID()
         for (backend in HardwareBackend.entries) {
-            val scope = HardwareScope(backend, instance, "d".repeat(64), 1)
+            val image = if (backend == HardwareBackend.STOCK_ANDROID) null else "a".repeat(64)
+            val scope = HardwareScope(backend, instance, "d".repeat(64), 1, image)
             assertTrue(HardwareQualification(null).read(scope, now).values.all { it == GateStatus.NOT_RUN })
             val fixture = HardwareQualification {
                 HardwareObservation(scope, now, "e".repeat(64), mapOf(
@@ -26,6 +27,8 @@ class HardwareViewerContractsTest {
             assertEquals(GateStatus.NOT_RUN, fixture.read(scope, now)[HardwareFact.CAMERA])
             assertEquals(GateStatus.UNSUPPORTED, fixture.read(scope, now)[HardwareFact.ACCELERATED_GRAPHICS])
             assertEquals(GateStatus.STALE, fixture.read(scope.copy(generation = 2), now)[HardwareFact.BOOT])
+            if (image != null) assertEquals(GateStatus.STALE,
+                fixture.read(scope.copy(imageDigest = "b".repeat(64)), now)[HardwareFact.BOOT])
             assertEquals(GateStatus.STALE, fixture.read(scope, now.plusSeconds(86400))[HardwareFact.BOOT])
             assertEquals(GateStatus.SUPPORTED, fixture.read(scope, now)[HardwareFact.BOOT])
         }
