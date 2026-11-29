@@ -167,8 +167,10 @@ internal fun OpenScreen(activity: ComponentActivity, controller: OpenRegistryVie
         if (chosen != null && id != null) controller.restoreImageAccess(id, chosen)
     }
     fun nativeSettings() {
-        if (NativeWorkspaceBridge.open(activity) == NativeSettingsResult.UNAVAILABLE) {
-            switchError = "Android settings could not be opened on this device."
+        switchError = when (NativeWorkspaceBridge.open(activity)) {
+            NativeSettingsResult.LOCKED -> "Unlock this Android workspace before opening user settings."
+            NativeSettingsResult.UNAVAILABLE -> "Android settings could not be opened on this device."
+            else -> null
         }
     }
     fun returnHome() = scope.launch {

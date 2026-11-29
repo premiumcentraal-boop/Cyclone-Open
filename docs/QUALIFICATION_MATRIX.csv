@@ -106,3 +106,5 @@ GP07,ecosystem,M14,Notifications,Supported push works while running,NOT_RUN,
 GP08,ecosystem,M14,Certification status,Actual status reported accurately,NOT_RUN,
 GP09,ecosystem,M14,Workflow suite,100 authorized app workflows documented,NOT_RUN,
 GP10,ecosystem,M14,Physical fallback,Genuine supported device workflow verified,NOT_RUN,
+EXT04A,external acceptance,M04,Pixel workspace creation and return,Measured acceptance,BLOCKED,"Provide an ADB-authorized Pixel 8 on its target firmware with Android multiple users enabled and owner consent to create or use a second full user. Exercise Android Settings, enter each user, and verify return and data isolation."
+EXT04B,external acceptance,M04,Companion provisioning,Measured acceptance,BLOCKED,"Provide an owner-approved companion package and signing identity for the same Pixel, with permission to install in both users. Verify presence, app scope and the return handshake in each user."
