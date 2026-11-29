@@ -103,7 +103,7 @@
         "M06",
         "M07"
       ],
-      "status": "PARTIAL",
+      "status": "CI_VERIFIED",
       "evidence": "MILESTONES.md",
       "external_checks": [
         {
@@ -215,7 +215,19 @@
         "M14 applicable"
       ],
       "status": "PARTIAL",
-      "evidence": "MILESTONES.md"
+      "evidence": "MILESTONES.md",
+      "external_checks": [
+        {
+          "id": "EXT15A",
+          "status": "BLOCKED",
+          "unblock": "Provide approved images and a qualified AVF or Cuttlefish backend. Capture one measured resolution and refresh mode and available guest memory for each supported Pixel-class or Samsung-class reference, tied to the exact image, runtime and generation."
+        },
+        {
+          "id": "EXT15B",
+          "status": "BLOCKED",
+          "unblock": "Provide an authorized stock Pixel or Samsung phone on the reviewed OEM firmware with explicit permission for the physical adapter. Verify real hardware features, manual control, and the genuine-device label."
+        }
+      ]
     },
     {
       "id": "M16",

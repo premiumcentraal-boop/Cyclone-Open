@@ -206,3 +206,9 @@ In addition to the authenticated restore and disk-full fixtures, a child process
 The offline intake verifies Ed25519 signatures over exact rights records and checks reviewer revocation, pinned runtime and image, expiry and written evidence digest. Tests reject tampering, a changed image, an expired interval and altered written evidence. The CLI reports the validated record's declared decision. Guest execution, legal rights acceptance and certification stay NOT_RUN. [Ecosystem records](ECOSYSTEM_QUALIFICATION.md#signed-rights-intake)
 
 The exact build #37 native report verified all three phases using the enhanced private registry and volume tests. [Native report](https://github.com/premiumcentraal-boop/Cyclone-Open/actions/runs/46222603034/artifacts/15295040444)
+
+## 29 November 2026 — reference capability compatibility
+
+The reference assessor takes an independently supplied observed resolution and refresh from one mode and the actual memory budget. It rejects a changed image, backend, generation or expired observation and reports separate limits for display, refresh and memory. The production app keeps the compatibility row at Not run until measured evidence is available. Virtual templates retain their manufacturer source labels. OEM fallback remains external.
+
+Build #38 passed both jobs at `ad80d63eaa3e393e20428168d8f601cd625100b1`. [Node CI](https://github.com/premiumcentraal-boop/Cyclone-Open/actions/runs/46234763860)
