@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import stat
 import subprocess
 import tempfile
@@ -116,10 +117,11 @@ def export(volume: Path, archive: Path, recipient: Path, instance: str, base: st
         return hashlib.file_digest(output, "sha256").hexdigest()
 
 
-def restore(archive: Path, target: Path, recipient: Path, private_key: Path, cipher_pin: str, instance: str, base: str) -> None:
+def restore(archive: Path, target: Path, recipient: Path, private_key: Path, cipher_pin: str,
+            instance: str, base: str, quota: int = MAX_VOLUME_BYTES) -> None:
     scope = metadata(instance, base)
-    if not digest(cipher_pin):
-        raise ValueError("Invalid encrypted archive digest.")
+    if not digest(cipher_pin) or not 1 <= quota <= MAX_VOLUME_BYTES:
+        raise ValueError("Invalid encrypted archive digest or restore quota.")
     with regular_input(archive) as source, atomic_output(target) as output:
         archive_size = os.fstat(source.fileno()).st_size
         if not 1 <= archive_size <= MAX_VOLUME_BYTES + MAX_VOLUME_BYTES // 100 + CHUNK:
@@ -144,6 +146,8 @@ def restore(archive: Path, target: Path, recipient: Path, private_key: Path, cip
                 size = manifest["size"]
                 if type(size) is not int or not 1 <= size <= MAX_VOLUME_BYTES or not digest(manifest["sha256"]):
                     raise ValueError("The recorded volume size or digest is invalid.")
+                if size > quota or size > shutil.disk_usage(target.parent).free:
+                    raise ValueError("The restore exceeds its quota or available storage.")
                 if copy_exact(child.stdout, output, size) != manifest["sha256"] or child.wait() != 0:
                     raise ValueError("The encrypted backup failed authentication or content verification.")
             except BaseException:
@@ -165,13 +169,15 @@ def main() -> int:
     protect.add_argument("--confirmed-stopped", action="store_true", required=True)
     recover.add_argument("--private-key", type=Path, required=True)
     recover.add_argument("--archive-sha256", required=True)
+    recover.add_argument("--quota-bytes", type=int, default=MAX_VOLUME_BYTES)
     args = parser.parse_args()
     try:
         if args.command == "export":
             pin = export(args.volume, args.archive, args.recipient, args.instance, args.base_image_sha256)
             print(json.dumps({"archive_sha256": pin, "guest_execution": "NOT_RUN"}))
         else:
-            restore(args.archive, args.volume, args.recipient, args.private_key, args.archive_sha256, args.instance, args.base_image_sha256)
+            restore(args.archive, args.volume, args.recipient, args.private_key, args.archive_sha256,
+                    args.instance, args.base_image_sha256, args.quota_bytes)
             print(json.dumps({"status": "RESTORED_NEW_VOLUME_FILE", "guest_execution": "NOT_RUN"}))
         return 0
     except (ValueError, OSError, RecursionError) as error:
