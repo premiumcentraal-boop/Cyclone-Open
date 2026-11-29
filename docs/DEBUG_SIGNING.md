@@ -31,3 +31,9 @@ Check `APK_SIGNER_SHA256` in two successive CI artifacts, then verify both APKs 
 Existing artifacts signed before this setup may have different certificates. Android rejects those as in-place updates across signing identities. Keep installed data and use an approved backup or migration procedure if an existing installation needs to cross that boundary. This key is for Cyclone Open debug CI only.
 
 The controller emulator records same-candidate reinstall and uninstall in `install-evidence/`. Registry data is checked after reinstall; package removal is checked after uninstall. Owner-key continuity across different APK versions remains a separate release check.
+
+## Signed release verification
+
+The release verifier takes an operator-approved reviewer PEM, a detached Ed25519 signature, and a schema-1 manifest. The manifest identifies `package`, `min_sdk`, `signer_sha256`, `key_sha256`, `previous` and `candidate`. Both APK records contain `source_sha`, `apk_sha256` and `version_code`. The manifest also pins `runtime_evidence_sha256`, `image_sha256`, `backend_sha256` and `firmware_sha256`. The runtime scope report is schema 1 and carries the candidate `source_sha`, `apk_sha256` and the three runtime pins. Keep that scope report and its underlying lab captures together under the approved release record.
+
+Supply both unmodified APKs and the `verification/` directories from their exact owner-key runs. The verifier checks the actual APK certificates and metadata with Android SDK build tools, the owner certificate pin and increasing version codes. The approved signing process supplies the manifest and its signature. The verifier produces review evidence. Installation, production approval and publication are independent acceptance checks.

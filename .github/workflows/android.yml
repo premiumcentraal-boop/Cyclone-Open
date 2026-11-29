@@ -45,6 +45,14 @@ jobs:
         run: |
           bash .github/scripts/record-apk-evidence.sh \
             app/build/outputs/apk/debug/app-debug.apk verification "$EXPECTED_SOURCE_SHA"
+          PYTHONPATH=tools/qualification python3 -B - "$ANDROID_HOME/build-tools/35.0.0" <<'PY'
+          from pathlib import Path
+          import sys
+          from release_manifest import MIN_SDK, PACKAGE, inspect_apk
+          package, version, minimum, signer = inspect_apk(Path('app/build/outputs/apk/debug/app-debug.apk'), Path(sys.argv[1]))
+          assert (package, minimum) == (PACKAGE, MIN_SDK) and version > 0
+          assert signer == Path('verification/APK_SIGNER_SHA256').read_text().strip()
+          PY
           gradle --no-daemon :app:dependencies --configuration debugRuntimeClasspath \
             > verification/RUNTIME_DEPENDENCIES.txt
       - name: Verify APK and record provenance

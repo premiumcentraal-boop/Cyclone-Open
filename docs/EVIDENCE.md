@@ -212,3 +212,11 @@ The exact build #37 native report verified all three phases using the enhanced p
 The reference assessor takes an independently supplied observed resolution and refresh from one mode and the actual memory budget. It rejects a changed image, backend, generation or expired observation and reports separate limits for display, refresh and memory. The production app keeps the compatibility row at Not run until measured evidence is available. Virtual templates retain their manufacturer source labels. OEM fallback remains external.
 
 Build #38 passed both jobs at `ad80d63eaa3e393e20428168d8f601cd625100b1`. [Node CI](https://github.com/premiumcentraal-boop/Cyclone-Open/actions/runs/46234763860)
+
+Build #39 passed both jobs at `e6e2c39a49107f770d007d268c316360f46c447d`. [Viewer CI](https://github.com/premiumcentraal-boop/Cyclone-Open/actions/runs/46234942176)
+
+Build #40 passed both jobs at `efa9d831cb5df136de1855667afc546cdaeda187`. [Restore CI](https://github.com/premiumcentraal-boop/Cyclone-Open/actions/runs/46234995511)
+
+## 29 November 2026 — signed release manifest
+
+The offline verifier checks the detached release approval, both exact APK digests and source records, actual Android package/minimum/version and signer, and the runtime scope bound to the candidate APK, image, backend and firmware. A test-signer report, changed bytes, downgrade or wrong runtime scope fails. CI parses the real built APK with the production metadata inspector. The previous controller-only emulator acceptance remains build #36. Owner signing, cross-version installation and production release remain external. [Signing workflow](DEBUG_SIGNING.md#signed-release-verification)
