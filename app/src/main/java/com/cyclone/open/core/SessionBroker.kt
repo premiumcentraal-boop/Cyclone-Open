@@ -4,10 +4,15 @@ import android.os.SystemClock
 import java.util.UUID
 
 internal data class InputEnvelope(val sessionId: UUID, val lease: GenerationLease, val sequence: Long)
+internal enum class ViewerPeripheral { AUDIO, CAMERA, MICROPHONE, LOCATION, CLIPBOARD }
+internal data class PeripheralScope(val sessionId: UUID, val lease: GenerationLease, val peripheral: ViewerPeripheral)
 
 /** Authorizes envelopes from the current viewer only. A transport still owns sending input. */
 internal class SessionBroker(private val elapsedMillis: () -> Long = SystemClock::elapsedRealtime) {
-    private data class Active(val proof: DisplayProof, val expiresAt: Long, val lastInput: Long = 0)
+    private data class Active(
+        val proof: DisplayProof, val expiresAt: Long, val lastInput: Long = 0,
+        val grants: Set<ViewerPeripheral> = emptySet()
+    )
     private var active: Active? = null
 
     @Synchronized
@@ -29,6 +34,21 @@ internal class SessionBroker(private val elapsedMillis: () -> Long = SystemClock
             envelope.sequence <= current.lastInput) return false
         active = current.copy(lastInput = envelope.sequence)
         return true
+    }
+
+    @Synchronized
+    fun updateGrant(scope: PeripheralScope, ownerConsented: Boolean, platformGranted: Boolean): Boolean {
+        val current = scoped(scope) ?: return false
+        val allowed = ownerConsented && platformGranted
+        active = current.copy(grants = if (allowed) current.grants + scope.peripheral else current.grants - scope.peripheral)
+        return allowed
+    }
+
+    @Synchronized
+    fun permits(scope: PeripheralScope): Boolean = scoped(scope)?.grants?.contains(scope.peripheral) == true
+
+    private fun scoped(scope: PeripheralScope): Active? = current()?.takeIf {
+        it.proof.sessionId == scope.sessionId && it.proof.lease == scope.lease
     }
 
     private fun current(): Active? {

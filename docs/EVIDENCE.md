@@ -104,3 +104,7 @@ The switch coordinator requires matching display evidence after the initial fram
 ## 29 November 2026 — signed managed images
 
 The offline repository checks exact signed manifest bytes, owner-supplied trust and revocation, ABI and backend compatibility, signed sizes and container shape. It publishes a synced read-only copy within a configured quota. Local tests use ephemeral signature fixtures, tampering, an incompatible manifest, ENOSPC and interrupted staging. The app's imported Android references remain unqualified. [Managed images](MANAGED_IMAGES.md)
+
+## 29 November 2026 — backend and viewer contracts
+
+Cuttlefish switch requests carry tenant, node, backend, target, generation and idempotency scope. Replies must match the request and confirmation requires viewer evidence. The production app has no paired channel. Pixel AVF, Cuttlefish and genuine stock Android have separate hardware observation scopes. Tests use fixture observations for freshness, renderer and peripheral boundaries, and verify rotation and letterbox mapping and consent revocation. Hardware acceptance stays open and no guest was started. [Qualification matrix](QUALIFICATION_MATRIX.csv)
