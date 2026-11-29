@@ -1,4 +1,6 @@
 import errno
+from datetime import date
+from io import BytesIO
 import json
 from pathlib import Path
 import subprocess
@@ -8,6 +10,7 @@ from unittest.mock import patch
 import zipfile
 
 from launch_plan import file_digest
+from download_images import download
 from managed_images import stage, verify_image, verify_manifest
 
 
@@ -87,3 +90,51 @@ class ManagedImagesTest(unittest.TestCase):
         manifest = self.signed(size=self.image.stat().st_size, sha256=file_digest(self.image))
         with self.assertRaisesRegex(ValueError, "container"):
             verify_image(self.image, manifest["record"])
+
+    def test_signed_https_download_resumes_and_publishes_once(self):
+        signed = self.signed(schema=2, source_url="https://publisher.example/image.zip")
+        cache = self.root / "downloads"
+        size = self.fields["size"]
+        data = self.image.read_bytes()
+        first = make_response(200, {"Content-Length": str(size)}, data[:17])
+        second = make_response(206, {"Content-Length": str(size - 17), "Content-Range": f"bytes 17-{size - 1}/{size}"}, data[17:])
+        args = cache, self.repository, signed, 4096, date(2026, 10, 1)
+        with self.assertRaisesRegex(OSError, "retry to resume"):
+            download(*args, opener=FixtureOpener(first))
+        resumed = FixtureOpener(second)
+        name = download(*args, opener=resumed)
+        self.assertEqual("bytes=17-", resumed.request.get_header("Range"))
+        self.assertEqual(file_digest(self.image), file_digest(self.repository / name / "image.bin"))
+        self.assertEqual(name, download(*args, opener=FixtureOpener(None)))
+        self.assertEqual([], list(cache.glob("*.part")))
+
+    def test_bad_range_patch_or_manifest_url_never_publishes(self):
+        with self.assertRaisesRegex(ValueError, "HTTPS URL"):
+            self.signed(schema=2, source_url="http://publisher.example/image.zip")
+        signed = self.signed(schema=2, source_url="https://publisher.example/image.zip")
+        cache = self.root / "downloads"
+        with self.assertRaisesRegex(ValueError, "patch date"):
+            download(cache, self.repository, signed, 4096, date(2027, 1, 1), opener=FixtureOpener(None))
+        cache.mkdir(mode=0o700)
+        (cache / f"{signed['manifest_sha256']}.part").write_bytes(b"unfinished")
+        bad_range = FixtureOpener(make_response(206, {"Content-Range": "bytes 0-10/11"}, b"incorrect"))
+        with self.assertRaisesRegex(ValueError, "range"):
+            download(cache, self.repository, signed, 4096, date(2026, 10, 1), opener=bad_range)
+        self.assertFalse(self.repository.exists())
+
+
+def make_response(status, headers, payload):
+    response = BytesIO(payload)
+    response.status = status
+    response.headers = headers
+    return response
+
+
+class FixtureOpener:
+    def __init__(self, response):
+        self.response = response
+
+    def open(self, request, timeout):
+        assert self.response is not None, "Unexpected network request"
+        self.request = request
+        return self.response

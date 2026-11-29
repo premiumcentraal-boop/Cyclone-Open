@@ -13,6 +13,7 @@ import subprocess
 import tempfile
 import zipfile
 from datetime import date
+from urllib.parse import urlsplit
 
 from launch_plan import digest, file_digest, strict_json
 
@@ -55,8 +56,16 @@ def verify_manifest(manifest: Path, signature: Path, public_key: Path, revoked: 
             raise ValueError("The publisher signature could not be verified.")
         record = strict_json(payload)
     fields = {"schema", "id", "api", "abi", "backend", "format", "size", "sha256", "key_sha256", "patch", "license", "build"}
-    if set(record) != fields or type(record["schema"]) is not int or record["schema"] != 1:
+    schema = record.get("schema")
+    if type(schema) is not int or schema not in (1, 2) or set(record) != (fields | {"source_url"} if schema == 2 else fields):
         raise ValueError("Unsupported manifest schema.")
+    if schema == 2:
+        source = record["source_url"]
+        if not isinstance(source, str) or not source.isascii() or any(character.isspace() or ord(character) < 32 for character in source):
+            raise ValueError("Invalid signed HTTPS source.")
+        url = urlsplit(source)
+        if url.scheme != "https" or not url.hostname or url.username is not None or url.query or url.fragment:
+            raise ValueError("The signed source requires a direct HTTPS URL without credentials or a query.")
     if record["key_sha256"] != key_pin or not digest(record["sha256"]):
         raise ValueError("Manifest key or image digest is invalid.")
     backend = record["backend"]

@@ -144,3 +144,7 @@ Switch intents persist a request ID, target and expected generation before runti
 ## 29 November 2026 — native Android user isolation
 
 The dedicated CI emulator test checks whether the system image supports a second full Android user. When supported, it installs the controller and test packages into that user, checks private file isolation, switches back, and verifies the original data. A single-user emulator produces an explicit `NOT_RUN` report. Physical settings navigation, an authorized companion and all guest execution remain open.
+
+## 29 November 2026 — signed image downloads
+
+The host image repository adds publisher-signed HTTPS sources, bounded range resume, a minimum patch policy and quota checks before final immutable publication. Local tests exercise an interrupted response, correct resume, malformed ranges, rejected cleartext and duplicate publication. The controller screenshot step captures after reinstall and checks PNG signatures before upload.

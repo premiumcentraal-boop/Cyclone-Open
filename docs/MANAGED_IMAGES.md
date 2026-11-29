@@ -11,4 +11,17 @@ python3 -B tools/qualification/managed_images.py \
   --repository /private/managed-images --quota-bytes 17179869184
 ```
 
-The repository locks concurrent writes. Staging checks bytes and available space, syncs files and atomically publishes a digest-named directory. Files are read-only by default. Repeating the command rechecks the existing managed copy. Recovery clears only the tool's incomplete staging and preserves unexpected contents. Omitting `--repository` verifies without publishing. No bundled trust keys, image downloads, runtime installation or guest execution are part of this tool. [Launch planning](RUNTIME_QUALIFICATION.md)
+The repository locks concurrent writes. Staging checks bytes and available space, syncs files and atomically publishes a digest-named directory. Files are read-only by default. Repeating the command rechecks the existing managed copy. Recovery clears only the tool's incomplete staging and preserves unexpected contents. Omitting `--repository` verifies without publishing. [Launch planning](RUNTIME_QUALIFICATION.md)
+
+## Download from an approved publisher
+
+For a network source, the publisher signs schema 2 and includes a direct HTTPS `source_url` along with the existing license, build, patch and digest fields. The operator approves the publisher key and minimum date before making a request. The tool accepts identity-encoded bytes at the signed length, rejects redirects, and checks the resume range before appending. Staging and the managed repository have independent quota checks. A successful publication removes its private partial file.
+
+```sh
+python3 -B tools/qualification/download_images.py \
+  --manifest /approved/manifest-v2.json --signature /approved/manifest.sig \
+  --trusted-publisher /approved/publisher.pem --minimum-patch 2026-11-01 \
+  --cache /private/image-downloads --repository /private/managed-images
+```
+
+The tool verifies downloaded bytes and provenance. Runtime installation, approved release catalog review and guest qualification remain separate gates.

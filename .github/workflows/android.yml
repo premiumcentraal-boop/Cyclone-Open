@@ -132,13 +132,19 @@ jobs:
           done
           gradle --no-daemon :app:connectedDebugAndroidTest \
             -Pandroid.testInstrumentationRunnerArguments.notAnnotation=com.cyclone.open.core.ProcessRestartCase
-          mkdir -p ui-evidence
-          for shot in light-320dp-150pct-live.png dark-360dp-100pct-live.png; do
-            "$adb" exec-out run-as com.cyclone.open cat "files/ui-evidence/$shot" > "ui-evidence/$shot"
-            test -s "ui-evidence/$shot"
-          done
           "$adb" install -r -t app/build/outputs/apk/debug/app-debug.apk
           "$adb" install -r -t app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+          mkdir -p ui-evidence
+          ui_test=com.cyclone.open.ui.OpenProfileUiTest
+          "$adb" shell am instrument -w -r \
+            -e class "$ui_test#compactLightControllerDestinationsRemainReachableAtLargeFontScale,$ui_test#darkControllerRetainsHostEscape" \
+            com.cyclone.open.test/androidx.test.runner.AndroidJUnitRunner \
+            | tr -d '\r' | tee ui-evidence/capture.log
+          grep -Fx 'OK (2 tests)' ui-evidence/capture.log
+          for shot in light-320dp-150pct-live.png dark-360dp-100pct-live.png; do
+            "$adb" exec-out run-as com.cyclone.open cat "files/ui-evidence/$shot" > "ui-evidence/$shot"
+            python3 -B -c 'import sys; assert open(sys.argv[1], "rb").read(8) == b"\x89PNG\r\n\x1a\n"' "ui-evidence/$shot"
+          done
           for phase in beforeForceStop afterForceStop; do
             "$adb" shell am instrument -w -r \
               -e class "com.cyclone.open.core.ProfileRestartTest#$phase" \
