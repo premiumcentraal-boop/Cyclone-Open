@@ -15,7 +15,8 @@ import zipfile
 from datetime import date
 from urllib.parse import urlsplit
 
-from launch_plan import digest, file_digest, strict_json
+from launch_plan import digest, file_digest
+from signed_document import bounded_file, verify_signed_json
 
 
 GIB = 1024 ** 3
@@ -24,37 +25,9 @@ FORMATS = {"cuttlefish": {"cuttlefish-zip"}, "avf": {"android-boot"}}
 RECORD_FILES = {"image.bin", "manifest.json", "manifest.sig"}
 
 
-def bounded_file(path: Path, limit: int) -> bytes:
-    if path.is_symlink() or not path.is_file():
-        raise ValueError("Expected a regular file.")
-    with path.open("rb") as source:
-        data = source.read(limit + 1)
-    if not data or len(data) > limit:
-        raise ValueError("File size is outside the allowed range.")
-    return data
-
-
 def verify_manifest(manifest: Path, signature: Path, public_key: Path, revoked: set[str]) -> dict:
-    raw = bounded_file(manifest, 65_536)
-    sig = bounded_file(signature, 64)
-    key = bounded_file(public_key, 8192)
-    key_pin = hashlib.sha256(key).hexdigest()
-    if len(sig) != 64 or key_pin in revoked:
-        raise ValueError("Signature size or publisher trust is invalid.")
-    # Check and parse the same immutable byte copies, including the configured trusted key.
-    with tempfile.TemporaryDirectory(prefix="cyclone-manifest-") as directory:
-        root = Path(directory)
-        payload, detached, trusted = root / "manifest.json", root / "manifest.sig", root / "trusted.pem"
-        payload.write_bytes(raw)
-        detached.write_bytes(sig)
-        trusted.write_bytes(key)
-        verified = subprocess.run([
-            "openssl", "pkeyutl", "-verify", "-pubin", "-rawin", "-inkey", trusted,
-            "-in", payload, "-sigfile", detached,
-        ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10, check=False)
-        if verified.returncode:
-            raise ValueError("The publisher signature could not be verified.")
-        record = strict_json(payload)
+    signed = verify_signed_json(manifest, signature, public_key, revoked)
+    record = signed["record"]
     fields = {"schema", "id", "api", "abi", "backend", "format", "size", "sha256", "key_sha256", "patch", "license", "build"}
     schema = record.get("schema")
     if type(schema) is not int or schema not in (1, 2) or set(record) != (fields | {"source_url"} if schema == 2 else fields):
@@ -66,8 +39,8 @@ def verify_manifest(manifest: Path, signature: Path, public_key: Path, revoked: 
         url = urlsplit(source)
         if url.scheme != "https" or not url.hostname or url.username is not None or url.query or url.fragment:
             raise ValueError("The signed source requires a direct HTTPS URL without credentials or a query.")
-    if record["key_sha256"] != key_pin or not digest(record["sha256"]):
-        raise ValueError("Manifest key or image digest is invalid.")
+    if not digest(record["sha256"]):
+        raise ValueError("Manifest image digest is invalid.")
     backend = record["backend"]
     if not isinstance(backend, str) or backend not in FORMATS or record["format"] not in tuple(FORMATS[backend]):
         raise ValueError("Image format and backend are incompatible.")
@@ -82,7 +55,7 @@ def verify_manifest(manifest: Path, signature: Path, public_key: Path, revoked: 
             raise ValueError(f"Invalid {name} field.")
     if not isinstance(record["patch"], str) or date.fromisoformat(record["patch"]).isoformat() != record["patch"]:
         raise ValueError("Invalid security patch date.")
-    return {"record": record, "raw": raw, "signature": sig, "manifest_sha256": hashlib.sha256(raw).hexdigest()}
+    return {"record": record, "raw": signed["raw"], "signature": signed["signature"], "manifest_sha256": signed["sha256"]}
 
 
 def verify_image(path: Path, record: dict) -> None:

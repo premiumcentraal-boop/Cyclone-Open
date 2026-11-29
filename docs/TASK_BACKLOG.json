@@ -187,7 +187,24 @@
       "title": "Ecosystem licensing and compatibility",
       "depends_on": [],
       "status": "PARTIAL",
-      "evidence": "MILESTONES.md"
+      "evidence": "MILESTONES.md",
+      "external_checks": [
+        {
+          "id": "EXT14A",
+          "status": "BLOCKED",
+          "unblock": "Provide applicable written Google approval for the exact image, backend, territory and intended distribution or testing activity, plus an approved reviewer public key and a signed scope and expiry record."
+        },
+        {
+          "id": "EXT14B",
+          "status": "BLOCKED",
+          "unblock": "Provide a qualified runtime and eligible Play-enabled image with explicit test permission and owner-authorized test accounts. Measure store, sign-in, install and update, notification and sync behavior, and capture genuine certification from the supported authority."
+        },
+        {
+          "id": "EXT14C",
+          "status": "BLOCKED",
+          "unblock": "Provide a qualified guest, an approved normal-app APK and version catalog, necessary test credentials and an authorized runner. Capture 100 distinct real workflows and applicable CTS and VTS results tied to the exact APK, image and backend."
+        }
+      ]
     },
     {
       "id": "M15",

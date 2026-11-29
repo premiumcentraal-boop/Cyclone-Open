@@ -200,3 +200,9 @@ Aurora revokes active guest input before launching Android Home and confirms hos
 ## 29 November 2026 — backup process recovery
 
 In addition to the authenticated restore and disk-full fixtures, a child process exits abruptly after syncing private staged bytes without publishing the target. The next process takes the lock, cleans and syncs abandoned staging, and restores the original encrypted archive to a new file with exact bytes. Host files and archived bytes are preserved. Guest rollback and soak remain external. [Cold backup scope](COLD_BACKUP.md)
+
+## 29 November 2026 — signed rights intake
+
+The offline intake verifies Ed25519 signatures over exact rights records and checks reviewer revocation, pinned runtime and image, expiry and written evidence digest. Tests reject tampering, a changed image, an expired interval and altered written evidence. The CLI reports the validated record's declared decision. Guest execution, legal rights acceptance and certification stay NOT_RUN. [Ecosystem records](ECOSYSTEM_QUALIFICATION.md#signed-rights-intake)
+
+The exact build #37 native report verified all three phases using the enhanced private registry and volume tests. [Native report](https://github.com/premiumcentraal-boop/Cyclone-Open/actions/runs/46222603034/artifacts/15295040444)
