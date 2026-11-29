@@ -36,13 +36,17 @@ jobs:
             echo '::warning::CYCLONE_OPEN_DEBUG_KEYSTORE_B64 is missing. Checks will run, and no APK will be published.'
           fi
       - run: gradle --no-daemon :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
-      - name: Test the Cuttlefish host preflight
+      - name: Test the offline qualification tools
         run: python3 -B -m unittest discover -s tools/qualification -p 'test_*.py'
-      - name: Verify bundled upstream notice
+      - name: Record exact APK and release evidence
         shell: bash
+        env:
+          EXPECTED_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
-          unzip -p app/build/outputs/apk/debug/app-debug.apk assets/Cyclone-Cloak-MIT.txt \
-            | cmp - docs/licenses/Cyclone-Cloak-MIT.txt
+          bash .github/scripts/record-apk-evidence.sh \
+            app/build/outputs/apk/debug/app-debug.apk verification "$EXPECTED_SOURCE_SHA"
+          gradle --no-daemon :app:dependencies --configuration debugRuntimeClasspath \
+            > verification/RUNTIME_DEPENDENCIES.txt
       - name: Verify APK and record provenance
         if: env.CYCLONE_OPEN_CI_KEYSTORE != ''
         shell: bash
@@ -70,6 +74,7 @@ jobs:
           path: |
             app/build/reports/tests/
             app/build/reports/lint-results-debug.*
+            verification/
       - name: Remove the CI debug signing key
         if: always() && env.CYCLONE_OPEN_CI_KEYSTORE != ''
         run: rm -f -- "$CYCLONE_OPEN_CI_KEYSTORE"

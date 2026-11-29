@@ -116,3 +116,19 @@ The pilot encrypts a bounded stopped-volume file to an operator-approved certifi
 ## 29 November 2026 — independent distribution rights
 
 An independently reviewed record binds Google Play rights to the exact backend and image with expiry. Qualification-only authorization remains below distribution approval. Unit fixtures cover a claimed licensing outcome in a runtime report, expired records, changed image scope and missing certification. Written rights and all Google Play functionality remain unverified. [Ecosystem qualification](ECOSYSTEM_QUALIFICATION.md)
+
+## 29 November 2026 — release evidence
+
+CI verifies the built APK signature, exact source SHA, `com.cyclone.open` package, Android 13 minimum and bundled MIT notice. Reports retain the APK digest, signer scope, permission inventory and resolved runtime dependency listing. Publishing a downloadable APK still uses the owner-secret gate. Physical acceptance and production release remain open. [Signing setup](DEBUG_SIGNING.md)
+
+### Verified stack
+
+| Slice | Exact source | CI evidence |
+| --- | --- | --- |
+| Handoff and milestone coverage | `1ddd8a21502beb9ee7669d11c2d87e8bb98e9c21` | [Build #19](https://github.com/premiumcentraal-boop/Cyclone-Open/actions/runs/46212098071) |
+| Draft recovery | `b29f99d543cc191203308ac6d6684f027670f0f3` | [Build #20](https://github.com/premiumcentraal-boop/Cyclone-Open/actions/runs/46212396996) |
+| Controller destinations | `2c848ad2e8e24e551809c0397e22438c09331cde` | [Build #21](https://github.com/premiumcentraal-boop/Cyclone-Open/actions/runs/46212585556) |
+| Runtime and native workspace | `87af732d4d3754d0606181136f6703793843a2fb` | [Build #22](https://github.com/premiumcentraal-boop/Cyclone-Open/actions/runs/46212952428) |
+| Signed managed images | `c58b038ed9be4d45e6b8228f43fe8e260b5cd943` | [Build #23](https://github.com/premiumcentraal-boop/Cyclone-Open/actions/runs/46213037037) |
+
+The stacked PR descriptions record exact checks after CI finishes for each later slice.

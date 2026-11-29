@@ -22,6 +22,8 @@ base64 < cyclone-open-debug.jks | tr -d '\n' | \
 
 The standard debug alias and passwords are part of the build configuration. Protect the keystore bytes and their Base64 encoding as the signing credential. Fork PRs and runs without the secret can still run checks using disposable test APKs inside CI. APK publication is disabled for those runs. An invalid configured secret fails the workflow.
 
+CI includes the exact source SHA, APK digest, certificate verification, package identity, permissions, and runtime dependency inventory in `verification-reports`. `SIGNING_SCOPE` identifies an owner-key or test-key build. Owner-key verification and downloadable APK publication follow the existing secret gate. Production release additionally requires the approved signing identity, update and uninstall evidence, security review, and the applicable runtime and hardware gates. [Milestone status](MILESTONES.md)
+
 ## Verify update compatibility
 
 Check `APK_SIGNER_SHA256` in two successive CI artifacts, then verify both APKs with `apksigner verify --print-certs`. The signer must match across artifacts. To test an update, use an authorized emulator or test handset. Install the first APK, create persistent test data, update with `adb install -r`, and check that the data survives.
