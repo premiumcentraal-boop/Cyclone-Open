@@ -235,7 +235,7 @@
       "id": "M14",
       "title": "Ecosystem licensing and compatibility",
       "depends_on": [],
-      "status": "PARTIAL",
+      "status": "CI_VERIFIED",
       "evidence": "MILESTONES.md",
       "external_checks": [
         {
@@ -263,7 +263,7 @@
         "M12",
         "M14 applicable"
       ],
-      "status": "PARTIAL",
+      "status": "CI_VERIFIED",
       "evidence": "MILESTONES.md",
       "external_checks": [
         {
@@ -301,7 +301,7 @@
       "depends_on": [
         "applicable mandatory gates"
       ],
-      "status": "PARTIAL",
+      "status": "CI_VERIFIED",
       "evidence": "MILESTONES.md",
       "external_checks": [
         {
