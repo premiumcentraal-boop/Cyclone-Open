@@ -48,6 +48,21 @@ class ProfileSwitchCoordinatorTest {
     }
 
     @Test
+    fun staleDisconnectCannotRevokeNewViewerButCurrentDisconnectRestoresHost() = runBlocking {
+        val journal = MemoryJournal()
+        val controller = ProfileSwitchCoordinator(journal, runtimeFor = { testRuntime { stage, lease ->
+            RuntimeStepResult.Verified(lease, if (stage == SwitchStage.CONFIRM) DisplayProof(lease, UUID.randomUUID(), 1) else null)
+        } }, sessions = SessionBroker { 1 })
+        val first = (controller.switchTo(local) as RuntimeStepResult.Verified).display!!
+        val second = (controller.switchTo(local) as RuntimeStepResult.Verified).display!!
+        assertFalse(controller.disconnect(first.lease, first.sessionId))
+        assertTrue(controller.acceptsInput(InputEnvelope(second.sessionId, second.lease, 1)))
+        assertTrue(controller.disconnect(second.lease, second.sessionId))
+        assertFalse(controller.acceptsInput(InputEnvelope(second.sessionId, second.lease, 2)))
+        assertEquals(PhoneTarget.Host, journal.read().active.target)
+    }
+
+    @Test
     fun inputExpiresAndRejectsOtherSessionIdentifiers() = runBlocking {
         val expected = GenerationLease(local, 1)
         val frame = DisplayProof(expected, UUID.randomUUID(), 1)

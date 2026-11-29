@@ -1,0 +1,7 @@
+# Remote switch protocol
+
+The HTTPS client accepts an operator-approved origin with `/v1/switch` and the SHA-256 of the peer's leaf certificate. Platform TLS chain and hostname checks still apply. The caller supplies an in-memory grant scoped to the exact tenant, node and backend digest. Grants expire within five minutes and travel only in the authorization header. The router keeps this client disabled until a reviewed pairing and authorization provider is available.
+
+POST bodies use ASCII `application/vnd.cyclone.node-v1`. Each field is a newline-terminated line in this order: `cyclone-node-v1`, tenant UUID, node UUID, backend digest, target UUID, generation, switch stage, and idempotency UUID. A successful relay echoes the entire request into the response and appends a typed outcome. `DISPLAY_ATTACHED` also appends the display session UUID and positive first-frame sequence. The client limits every response to 4 KiB, rejects redirects, and leaves failures unavailable or unverified.
+
+On a current viewer disconnect, the controller revokes its input and peripheral grants and advances to a host generation. Callbacks from a prior session leave the new session in place. M09 still needs an authorized node that enforces tenant scope, a real Cuttlefish runtime and private viewer transport. M10 needs actual rendering, audio, routed input, frozen-guest recovery and verified repetition. [Qualification matrix](QUALIFICATION_MATRIX.csv)

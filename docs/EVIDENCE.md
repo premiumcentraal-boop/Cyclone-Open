@@ -141,6 +141,8 @@ The glass controller uses the Android appearance setting and maintains the exist
 
 Switch intents persist a request ID, target and expected generation before runtime steps. Recovery reuses a completed host receipt and rejects interrupted work, conflicting IDs and stale generations without repeating the side effect. A failed final journal publication is injected in the JVM tests. The Android test reopens an actual AtomicFile. Guest adapters still resolve to unavailable in production.
 
+Build #29 passed both jobs at `72c629762cf93f14f17209a0795d60ab11027e4f`. This verifies M03 at the adapter, operation journal and controller scope. [Exact CI](https://github.com/premiumcentraal-boop/Cyclone-Open/actions/runs/46218512404)
+
 ## 29 November 2026 — native Android user isolation
 
 The dedicated CI emulator test checks whether the system image supports a second full Android user. When supported, it installs the controller and test packages into that user, checks private file isolation, switches back, and verifies the original data. A single-user emulator produces an explicit `NOT_RUN` report. Physical settings navigation, an authorized companion and all guest execution remain open.
@@ -148,3 +150,7 @@ The dedicated CI emulator test checks whether the system image supports a second
 ## 29 November 2026 — signed image downloads
 
 The host image repository adds publisher-signed HTTPS sources, bounded range resume, a minimum patch policy and quota checks before final immutable publication. Local tests exercise an interrupted response, correct resume, malformed ranges, rejected cleartext and duplicate publication. The controller screenshot step captures after reinstall and checks PNG signatures before upload.
+
+## 29 November 2026 — paired-node client and disconnect recovery
+
+The client pins the HTTPS peer certificate alongside platform trust validation. A short-lived tenant-scoped grant stays out of the protocol body. The reply must repeat the exact request and carry valid display proof for attachment. A disconnect invalidates only the active matching display. JVM fixtures exercise wrong-tenant grants, reply scope and late disconnect callbacks. No production node is paired. [Node protocol](REMOTE_SESSION_PROTOCOL.md)
