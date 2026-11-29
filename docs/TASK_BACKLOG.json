@@ -126,7 +126,19 @@
         "M08 OR M09"
       ],
       "status": "PARTIAL",
-      "evidence": "MILESTONES.md"
+      "evidence": "MILESTONES.md",
+      "external_checks": [
+        {
+          "id": "EXT10A",
+          "status": "BLOCKED",
+          "unblock": "Provide a qualified local AVF or authorized remote Cuttlefish guest and a working private frame, audio and input transport. Measure first frame, touch, audio, rotation, input isolation and return to Android Home while the guest is frozen."
+        },
+        {
+          "id": "EXT10B",
+          "status": "BLOCKED",
+          "unblock": "Provide two separately provisioned real guests on a qualified backend and a private viewer. Record 100 completed switches with exact target, generation, first frame, input isolation and recovery evidence."
+        }
+      ]
     },
     {
       "id": "M11",

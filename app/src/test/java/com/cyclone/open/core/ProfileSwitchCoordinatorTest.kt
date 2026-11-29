@@ -1,5 +1,7 @@
 package com.cyclone.open.core
 
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -45,6 +47,59 @@ class ProfileSwitchCoordinatorTest {
         } })
         assertEquals(RuntimeStepResult.Rejected(SwitchFailure.DISPLAY_UNVERIFIED), controller.switchTo(local))
         assertTrue(controller.accepts(host))
+    }
+
+    @Test
+    fun hostEscapeRevokesInputBeforeAnInFlightGuestIsReleased() = runBlocking {
+        val journal = MemoryJournal()
+        val entered = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        val sessions = SessionBroker { 1 }
+        val controller = ProfileSwitchCoordinator(journal, runtimeFor = { kind ->
+            if (kind == RuntimeKind.HOST) HostRuntime else testRuntime { stage, lease ->
+                if (stage == SwitchStage.CONFIRM) {
+                    entered.complete(Unit)
+                    release.await()
+                    RuntimeStepResult.Verified(lease, DisplayProof(lease, UUID.randomUUID(), 1))
+                } else RuntimeStepResult.Verified(lease)
+            }
+        }, sessions = sessions)
+        val request = async { controller.switchTo(local) }
+        entered.await()
+        controller.beginHostEscape()
+        assertTrue(sessions.isHostEscapePending())
+        release.complete(Unit)
+        assertEquals(RuntimeStepResult.Rejected(SwitchFailure.INTERRUPTED), request.await())
+        assertEquals(PhoneTarget.Host, journal.read().active.target)
+        controller.switchTo(PhoneTarget.Host)
+        assertFalse(sessions.isHostEscapePending())
+    }
+
+    @Test
+    fun hundredFixtureSwitchesRouteOnlyTheCurrentPointerScope() = runBlocking {
+        val other = PhoneTarget(UUID.randomUUID().toString(), RuntimeKind.REMOTE_VM)
+        val controller = ProfileSwitchCoordinator(MemoryJournal(), runtimeFor = { testRuntime { stage, lease ->
+            RuntimeStepResult.Verified(lease, if (stage == SwitchStage.CONFIRM) DisplayProof(lease, UUID.randomUUID(), 1) else null)
+        } }, sessions = SessionBroker { 1 })
+        val geometry = ViewerGeometry(300, 100, 100, 200, DisplayRotation.CLOCKWISE_90)
+        var previous: DisplayProof? = null
+        repeat(100) { index ->
+            val target = if (index % 2 == 0) local else other
+            val current = (controller.switchTo(target) as RuntimeStepResult.Verified).display!!
+            val sample = ViewerPointer(InputEnvelope(current.sessionId, current.lease, 1), 0, PointerAction.DOWN, 150.0, 50.0)
+            previous?.let { old ->
+                assertFalse(controller.routePointer(sample.copy(envelope = InputEnvelope(old.sessionId, old.lease, 2)), geometry) {
+                    error("The previous target received a pointer")
+                })
+            }
+            assertFalse(controller.routePointer(sample.copy(x = 10.0), geometry) { error("Letterbox received a pointer") })
+            assertTrue(controller.routePointer(sample, geometry) { received ->
+                assertEquals(target, received.envelope.lease.target)
+                assertEquals(GuestPoint(50, 100), received.point)
+            })
+            assertFalse(controller.routePointer(sample, geometry) { error("Replayed pointer was accepted") })
+            previous = current
+        }
     }
 
     @Test
