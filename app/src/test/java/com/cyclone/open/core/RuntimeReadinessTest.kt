@@ -34,8 +34,19 @@ class RuntimeReadinessTest {
         assertEquals(GateStatus.NOT_RUN, reference.gates[QualificationGate.PLAY_LICENSING])
         assertEquals(GateStatus.NOT_RUN, reference.gates[QualificationGate.CERTIFICATION])
         val complete = evidence(QualificationGate.entries.associateWith { QualificationOutcome.PASSED })
-        assertTrue(runtimeReadiness(BackendAvailability.AVAILABLE, scope, complete, now).playCapable)
-        assertFalse(runtimeReadiness(BackendAvailability.BLOCKED, scope, complete, now).playCapable)
+        assertFalse(runtimeReadiness(BackendAvailability.AVAILABLE, scope, complete, now).playCapable)
+        val rights = PlayAuthorization(scope.backend, scope.imageDigest, scope.backendBuildDigest, "c".repeat(64),
+            PlayPermission.DISTRIBUTION_APPROVED, observed, observed.plusSeconds(20))
+        assertTrue(runtimeReadiness(BackendAvailability.AVAILABLE, scope, complete, now, rights).playCapable)
+        assertFalse(runtimeReadiness(BackendAvailability.BLOCKED, scope, complete, now, rights).playCapable)
+        assertFalse(runtimeReadiness(BackendAvailability.AVAILABLE, scope, withoutLicenseOrCertification, now, rights).playCapable)
+        val testOnly = rights.copy(permission = PlayPermission.QUALIFICATION_ONLY)
+        assertEquals(GateStatus.DEGRADED, runtimeReadiness(BackendAvailability.AVAILABLE, scope, complete, now, testOnly)
+            .gates[QualificationGate.PLAY_LICENSING])
+        assertEquals(GateStatus.STALE, runtimeReadiness(BackendAvailability.AVAILABLE, scope, complete, rights.validUntil, rights)
+            .gates[QualificationGate.PLAY_LICENSING])
+        assertEquals(GateStatus.STALE, runtimeReadiness(BackendAvailability.AVAILABLE, scope.copy(imageDigest = "e".repeat(64)),
+            complete, now, rights).gates[QualificationGate.PLAY_LICENSING])
     }
 
     @Test

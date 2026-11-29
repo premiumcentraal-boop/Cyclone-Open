@@ -112,3 +112,7 @@ Cuttlefish switch requests carry tenant, node, backend, target, generation and i
 ## 29 November 2026 — encrypted offline cold backup
 
 The pilot encrypts a bounded stopped-volume file to an operator-approved certificate. Recovery requires the trusted ciphertext pin, source instance and base image digest and publishes only a new file after authenticated decryption and content verification. Local fixtures cover round-trip bytes, tampering, scope mismatch, interrupted staging and no-clobber behavior. Guest backup and restore remain `NOT_RUN`. [Cold backup guide](COLD_BACKUP.md)
+
+## 29 November 2026 — independent distribution rights
+
+An independently reviewed record binds Google Play rights to the exact backend and image with expiry. Qualification-only authorization remains below distribution approval. Unit fixtures cover a claimed licensing outcome in a runtime report, expired records, changed image scope and missing certification. Written rights and all Google Play functionality remain unverified. [Ecosystem qualification](ECOSYSTEM_QUALIFICATION.md)
