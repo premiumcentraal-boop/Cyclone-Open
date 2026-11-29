@@ -1,6 +1,6 @@
 # Cyclone Open engineering state
 
-Updated 29 November 2026. The milestone table records all M00–M18 states and links to their evidence. [Milestone status](MILESTONES.md)
+Updated 29 November 2026. The milestone table records M00–M18 software evidence and the external acceptance required for each remaining gate. Unperformed guest and physical tests remain `NOT_RUN`. [Milestone status and external requirements](MILESTONES.md)
 
 The app manages the current host, draft configurations, and imported image references. Both guest runtimes report unavailable. Physical verification, security review, app compatibility, and Google Play licensing each have their own release gates.
 

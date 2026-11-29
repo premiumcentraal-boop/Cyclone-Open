@@ -187,36 +187,42 @@ Build #35 passed at `b0f6f13a8280b745436045c9236695cc26180030` with 35 JVM tests
 
 Build #36 verified two full Android emulator users with app data isolation and return. The extended fixture exercises the actual registry and volume store using the same logical draft ID in both native users. The controller uses Android's current user and unlock state to decide whether it can dispatch Android Settings. Native user tests do not boot a Cyclone guest. [Build #36](https://github.com/premiumcentraal-boop/Cyclone-Open/actions/runs/46220343452)
 
+Build #37 passed both CI jobs for the enhanced native workspace adapter at `50a2219a2f80a8dbab7e39e1f2a4b56aae82c1c2`. [Native CI](https://github.com/premiumcentraal-boop/Cyclone-Open/actions/runs/46222603034)
+
+The exact build #37 native report verified all three phases using the enhanced private registry and volume tests. [Native report](https://github.com/premiumcentraal-boop/Cyclone-Open/actions/runs/46222603034/artifacts/15295040444)
+
 ## 29 November 2026 — remote node admission
 
 The node contract checks the transport-authenticated tenant, exact target and expiry before dispatch. The node owns the target-to-volume assignment and accepts ordered idempotent stages. Transport interruption leaves the stage unavailable until fresh preflight. JVM fixtures connect the existing client to an in-process gate. The server transport, persistent node driver and guest execution remain external. [Node protocol](REMOTE_SESSION_PROTOCOL.md)
 
-Build #37 passed both CI jobs for the enhanced native workspace adapter at `50a2219a2f80a8dbab7e39e1f2a4b56aae82c1c2`. [Native CI](https://github.com/premiumcentraal-boop/Cyclone-Open/actions/runs/46222603034)
+Build #38 passed both jobs at `ad80d63eaa3e393e20428168d8f601cd625100b1`. [Node CI](https://github.com/premiumcentraal-boop/Cyclone-Open/actions/runs/46234763860)
 
 ## 29 November 2026 — viewer input and Aurora escape
 
 Aurora revokes active guest input before launching Android Home and confirms host routing separately. In-flight display confirmation cannot bind a new guest session during host escape. A typed pointer route maps coordinates and checks the active session, device, generation and sequence before local enqueue. The software test repeats 100 fixture switches and rejects stale, out-of-frame and replayed input. Live frames, audio, frozen-guest measurements and real switch trials remain external.
 
+Build #39 passed both jobs at `e6e2c39a49107f770d007d268c316360f46c447d`. [Viewer CI](https://github.com/premiumcentraal-boop/Cyclone-Open/actions/runs/46234942176)
+
 ## 29 November 2026 — backup process recovery
 
 In addition to the authenticated restore and disk-full fixtures, a child process exits abruptly after syncing private staged bytes without publishing the target. The next process takes the lock, cleans and syncs abandoned staging, and restores the original encrypted archive to a new file with exact bytes. Host files and archived bytes are preserved. Guest rollback and soak remain external. [Cold backup scope](COLD_BACKUP.md)
+
+Build #40 passed both jobs at `efa9d831cb5df136de1855667afc546cdaeda187`. [Restore CI](https://github.com/premiumcentraal-boop/Cyclone-Open/actions/runs/46234995511)
 
 ## 29 November 2026 — signed rights intake
 
 The offline intake verifies Ed25519 signatures over exact rights records and checks reviewer revocation, pinned runtime and image, expiry and written evidence digest. Tests reject tampering, a changed image, an expired interval and altered written evidence. The CLI reports the validated record's declared decision. Guest execution, legal rights acceptance and certification stay NOT_RUN. [Ecosystem records](ECOSYSTEM_QUALIFICATION.md#signed-rights-intake)
 
-The exact build #37 native report verified all three phases using the enhanced private registry and volume tests. [Native report](https://github.com/premiumcentraal-boop/Cyclone-Open/actions/runs/46222603034/artifacts/15295040444)
+Build #41 passed both jobs at `5a72be6d6272abe9b0d22c37d7d8b17075fe7fc3`. [Rights-intake CI](https://github.com/premiumcentraal-boop/Cyclone-Open/actions/runs/46235170867)
 
 ## 29 November 2026 — reference capability compatibility
 
 The reference assessor takes an independently supplied observed resolution and refresh from one mode and the actual memory budget. It rejects a changed image, backend, generation or expired observation and reports separate limits for display, refresh and memory. The production app keeps the compatibility row at Not run until measured evidence is available. Virtual templates retain their manufacturer source labels. OEM fallback remains external.
 
-Build #38 passed both jobs at `ad80d63eaa3e393e20428168d8f601cd625100b1`. [Node CI](https://github.com/premiumcentraal-boop/Cyclone-Open/actions/runs/46234763860)
-
-Build #39 passed both jobs at `e6e2c39a49107f770d007d268c316360f46c447d`. [Viewer CI](https://github.com/premiumcentraal-boop/Cyclone-Open/actions/runs/46234942176)
-
-Build #40 passed both jobs at `efa9d831cb5df136de1855667afc546cdaeda187`. [Restore CI](https://github.com/premiumcentraal-boop/Cyclone-Open/actions/runs/46234995511)
+Build #42 passed both jobs at `1509607182ddfdc89c986eeefca649a989da98d9`. [Catalog CI](https://github.com/premiumcentraal-boop/Cyclone-Open/actions/runs/46235296411)
 
 ## 29 November 2026 — signed release manifest
 
 The offline verifier checks the detached release approval, both exact APK digests and source records, actual Android package/minimum/version and signer, and the runtime scope bound to the candidate APK, image, backend and firmware. A test-signer report, changed bytes, downgrade or wrong runtime scope fails. CI parses the real built APK with the production metadata inspector. The previous controller-only emulator acceptance remains build #36. Owner signing, cross-version installation and production release remain external. [Signing workflow](DEBUG_SIGNING.md#signed-release-verification)
+
+Build #43's build job passed at `583442e6b8087b1a97d1e8e3389bab8f03e260e5`. The verified archive records 43 JVM tests, zero lint errors, eight warnings, exact source and the test-signed APK. It did not contain a downloadable owner-signed artifact. Android controller installation evidence remains scoped separately. [Release CI](https://github.com/premiumcentraal-boop/Cyclone-Open/actions/runs/46235580996) · [Verification archive](https://github.com/premiumcentraal-boop/Cyclone-Open/actions/runs/46235580996/artifacts/15300005979)
