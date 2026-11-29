@@ -136,3 +136,7 @@ The stacked PR descriptions record exact checks after CI finishes for each later
 ## 29 November 2026 — adaptive controller
 
 The glass controller uses the Android appearance setting and maintains the existing reduced-motion preference. Instrumentation covers all five destinations at 320 dp and 150% text size, plus host escape on the 360 dp dark layout. CI captures real Android controller screenshots for review. These controller tests leave guest execution and physical TalkBack acceptance open.
+
+## 29 November 2026 — durable switch receipts
+
+Switch intents persist a request ID, target and expected generation before runtime steps. Recovery reuses a completed host receipt and rejects interrupted work, conflicting IDs and stale generations without repeating the side effect. A failed final journal publication is injected in the JVM tests. The Android test reopens an actual AtomicFile. Guest adapters still resolve to unavailable in production.

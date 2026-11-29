@@ -68,7 +68,7 @@ internal object RuntimeDoctor {
     }
 
     fun guest(kind: RuntimeKind, now: Instant): RuntimeReadiness {
-        val runtime = UnavailableRuntime(kind).status()
+        val runtime = RuntimeRouter.resolve(kind).status()
         // The app has no connected runtime supplying authenticated guest observations.
         check(runtime.state == RuntimeState.NOT_IMPLEMENTED)
         return runtimeReadiness(BackendAvailability.BLOCKED, null, null, now)

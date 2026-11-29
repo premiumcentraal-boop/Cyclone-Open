@@ -31,7 +31,7 @@ internal data class GenerationLease(val target: PhoneTarget, val generation: Lon
 internal enum class SwitchStage { PREFLIGHT, PREPARE, CONFIRM }
 
 internal enum class SwitchFailure {
-    NOT_IMPLEMENTED, WRONG_TARGET, STALE_GENERATION, DISPLAY_UNVERIFIED, TRANSPORT_UNVERIFIED, TIMEOUT, INTERRUPTED
+    NOT_IMPLEMENTED, WRONG_TARGET, STALE_GENERATION, REQUEST_CONFLICT, DISPLAY_UNVERIFIED, TRANSPORT_UNVERIFIED, TIMEOUT, INTERRUPTED
 }
 
 /** Emitted by a verified viewer transport after the first frame and input path agree. */
@@ -46,17 +46,27 @@ internal sealed interface RuntimeStepResult {
 
 internal data class SwitchOperation(val lease: GenerationLease, val stage: SwitchStage)
 
+internal data class SwitchRequest(val id: UUID, val target: PhoneTarget, val expectedGeneration: Long) {
+    init { require(expectedGeneration >= 0) }
+}
+
 internal data class SwitchState(
     val generation: Long = 0,
     val active: GenerationLease = GenerationLease(PhoneTarget.Host, 0),
     val pending: SwitchOperation? = null,
-    val lastFailure: SwitchFailure? = null
+    val lastFailure: SwitchFailure? = null,
+    val lastRequest: SwitchRequest? = null
 ) {
     init {
         require(active.generation <= generation)
         if (pending != null) {
             require(pending.lease.generation == generation && generation > active.generation)
             require(lastFailure == null)
+        }
+        if (lastRequest != null) {
+            require(lastRequest.expectedGeneration == generation - 1)
+            require(pending == null || pending.lease.target == lastRequest.target)
+            require(pending != null || lastFailure != null || active == GenerationLease(lastRequest.target, generation))
         }
     }
 }
@@ -68,9 +78,7 @@ internal interface SwitchJournal {
 
 internal class ProfileSwitchCoordinator(
     private val journal: SwitchJournal,
-    private val runtimeFor: (RuntimeKind) -> PhoneRuntime = { kind ->
-        if (kind == RuntimeKind.HOST) HostRuntime else UnavailableRuntime(kind)
-    },
+    private val runtimeFor: (RuntimeKind) -> PhoneRuntime = RuntimeRouter::resolve,
     private val deadlineMillis: Long = 5_000,
     private val sessions: SessionBroker = SessionBroker()
 ) {
@@ -80,20 +88,36 @@ internal class ProfileSwitchCoordinator(
 
     suspend fun switchTo(target: PhoneTarget): RuntimeStepResult = mutex.withLock {
         val previous = recoverLocked()
+        switchLocked(previous, SwitchRequest(UUID.randomUUID(), target, previous.generation))
+    }
+
+    suspend fun submit(request: SwitchRequest): RuntimeStepResult = mutex.withLock {
+        val previous = recoverLocked()
+        val saved = previous.lastRequest
+        when {
+            saved?.id == request.id && saved != request -> RuntimeStepResult.Rejected(SwitchFailure.REQUEST_CONFLICT)
+            saved == request -> previous.lastFailure?.let { RuntimeStepResult.Rejected(it) }
+                ?: RuntimeStepResult.Verified(previous.active, sessions.displayFor(previous.active))
+            previous.generation != request.expectedGeneration -> RuntimeStepResult.Rejected(SwitchFailure.STALE_GENERATION)
+            else -> switchLocked(previous, request)
+        }
+    }
+
+    private suspend fun switchLocked(previous: SwitchState, request: SwitchRequest): RuntimeStepResult {
         val generation = Math.addExact(previous.generation, 1)
-        val lease = GenerationLease(target, generation)
-        val runtime = runtimeFor(target.kind)
-        val reserved = previous.copy(generation = generation, lastFailure = null)
+        val lease = GenerationLease(request.target, generation)
+        val runtime = runtimeFor(request.target.kind)
+        val reserved = previous.copy(generation = generation, lastFailure = null, lastRequest = null)
         sessions.revoke()
-        val result = withTimeoutOrNull(deadlineMillis) { execute(reserved, lease, runtime) }
+        val result = withTimeoutOrNull(deadlineMillis) { execute(reserved, lease, runtime, request) }
             ?: RuntimeStepResult.Rejected(SwitchFailure.TIMEOUT)
         val completed = when (result) {
             is RuntimeStepResult.Verified -> reserved.copy(active = result.lease)
             is RuntimeStepResult.Rejected -> reserved.copy(active = safeHost(reserved), lastFailure = result.reason)
         }
-        journal.write(completed)
+        journal.write(completed.copy(lastRequest = request))
         (result as? RuntimeStepResult.Verified)?.display?.let { sessions.bind(it, ttlMillis = 60_000) }
-        result
+        return result
     }
 
     suspend fun accepts(lease: GenerationLease): Boolean = mutex.withLock {
@@ -122,10 +146,11 @@ internal class ProfileSwitchCoordinator(
     private suspend fun execute(
         reserved: SwitchState,
         lease: GenerationLease,
-        runtime: PhoneRuntime
+        runtime: PhoneRuntime,
+        request: SwitchRequest
     ): RuntimeStepResult {
         for (stage in SwitchStage.entries) {
-            journal.write(reserved.copy(pending = SwitchOperation(lease, stage)))
+            journal.write(reserved.copy(pending = SwitchOperation(lease, stage), lastRequest = request))
             when (val result = runtime.step(stage, lease)) {
                 is RuntimeStepResult.Rejected -> return result
                 is RuntimeStepResult.Verified -> {
