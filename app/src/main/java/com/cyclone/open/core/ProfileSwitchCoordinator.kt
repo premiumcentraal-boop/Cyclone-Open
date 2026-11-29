@@ -131,6 +131,16 @@ internal class ProfileSwitchCoordinator(
         state.pending == null && state.active == envelope.lease && sessions.accept(envelope)
     }
 
+    /** An old viewer callback cannot revoke a newer committed display. */
+    suspend fun disconnect(lease: GenerationLease, sessionId: UUID): Boolean = mutex.withLock {
+        val state = journal.read()
+        if (state.pending != null || state.active != lease || sessions.displayFor(lease)?.sessionId != sessionId) return@withLock false
+        sessions.revoke()
+        val generation = Math.addExact(state.generation, 1)
+        journal.write(SwitchState(generation, GenerationLease(PhoneTarget.Host, generation), lastFailure = SwitchFailure.INTERRUPTED))
+        true
+    }
+
     private fun safeHost(state: SwitchState): GenerationLease = if (state.active.target == PhoneTarget.Host) {
         state.active
     } else GenerationLease(PhoneTarget.Host, state.generation)
