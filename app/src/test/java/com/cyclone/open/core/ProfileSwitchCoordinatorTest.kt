@@ -17,17 +17,48 @@ class ProfileSwitchCoordinatorTest {
     fun confirmationPublishesNewLeaseAndInvalidatesOldOne() = runBlocking {
         val journal = MemoryJournal()
         val observed = mutableListOf<SwitchStage>()
+        val expected = GenerationLease(local, 1)
+        val frame = DisplayProof(expected, UUID.randomUUID(), 1)
         val controller = ProfileSwitchCoordinator(journal, runtimeFor = { testRuntime { stage, lease ->
             assertEquals(SwitchOperation(lease, stage), journal.read().pending)
             assertEquals(host, journal.read().active)
             observed += stage
-            RuntimeStepResult.Verified(lease)
-        } })
-        val expected = GenerationLease(local, 1)
-        assertEquals(RuntimeStepResult.Verified(expected), controller.switchTo(local))
+            RuntimeStepResult.Verified(lease, frame.takeIf { stage == SwitchStage.CONFIRM })
+        } }, sessions = SessionBroker { 1 })
+        assertEquals(RuntimeStepResult.Verified(expected, frame), controller.switchTo(local))
         assertEquals(SwitchStage.entries, observed)
         assertTrue(controller.accepts(expected))
         assertFalse(controller.accepts(host))
+        assertFalse(controller.acceptsInput(InputEnvelope(frame.sessionId, host, 1)))
+        assertTrue(controller.acceptsInput(InputEnvelope(frame.sessionId, expected, 1)))
+        assertFalse(controller.acceptsInput(InputEnvelope(frame.sessionId, expected, 1)))
+        val reopened = ProfileSwitchCoordinator(journal)
+        assertFalse(reopened.accepts(expected))
+        assertEquals(PhoneTarget.Host, reopened.recover().active.target)
+    }
+
+    @Test
+    fun transportAcknowledgementAloneCannotActivateGuest() = runBlocking {
+        val controller = ProfileSwitchCoordinator(MemoryJournal(), runtimeFor = { testRuntime { _, lease ->
+            RuntimeStepResult.Verified(lease)
+        } })
+        assertEquals(RuntimeStepResult.Rejected(SwitchFailure.DISPLAY_UNVERIFIED), controller.switchTo(local))
+        assertTrue(controller.accepts(host))
+    }
+
+    @Test
+    fun inputExpiresAndRejectsOtherSessionIdentifiers() = runBlocking {
+        val expected = GenerationLease(local, 1)
+        val frame = DisplayProof(expected, UUID.randomUUID(), 1)
+        var elapsed = 100L
+        val controller = ProfileSwitchCoordinator(MemoryJournal(), runtimeFor = { testRuntime { stage, lease ->
+            RuntimeStepResult.Verified(lease, frame.takeIf { stage == SwitchStage.CONFIRM })
+        } }, sessions = SessionBroker { elapsed })
+        controller.switchTo(local)
+        assertFalse(controller.acceptsInput(InputEnvelope(UUID.randomUUID(), expected, 1)))
+        elapsed += 60_000
+        assertFalse(controller.acceptsInput(InputEnvelope(frame.sessionId, expected, 1)))
+        assertEquals(PhoneTarget.Host, controller.recover().active.target)
     }
 
     @Test

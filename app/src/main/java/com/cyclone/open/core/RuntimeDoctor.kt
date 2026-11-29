@@ -15,7 +15,8 @@ internal data class ControllerObservation(
     val availableMemoryBytes: Long?,
     val availableStorageBytes: Long?,
     val thermalStatus: Int?,
-    val observedAt: Instant
+    val observedAt: Instant,
+    val nativeWorkspace: NativeWorkspaceKind
 )
 
 internal enum class DraftVolumeStatus { PRESENT, MISSING, UNKNOWN }
@@ -42,7 +43,8 @@ internal object RuntimeDoctor {
         }.getOrNull(),
         availableStorageBytes = runCatching { StatFs(context.noBackupFilesDir.path).availableBytes }.getOrNull(),
         thermalStatus = runCatching { context.getSystemService(PowerManager::class.java)?.currentThermalStatus }.getOrNull(),
-        observedAt = Instant.now()
+        observedAt = Instant.now(),
+        nativeWorkspace = NativeWorkspaceBridge.current(context)
     )
 
     fun inspectDraft(registry: Registry, storage: ProfileStorage, images: ImageReferences): DraftHealth? {
