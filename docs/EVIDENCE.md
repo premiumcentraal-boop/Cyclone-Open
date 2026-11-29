@@ -108,3 +108,7 @@ The offline repository checks exact signed manifest bytes, owner-supplied trust 
 ## 29 November 2026 — backend and viewer contracts
 
 Cuttlefish switch requests carry tenant, node, backend, target, generation and idempotency scope. Replies must match the request and confirmation requires viewer evidence. The production app has no paired channel. Pixel AVF, Cuttlefish and genuine stock Android have separate hardware observation scopes. Tests use fixture observations for freshness, renderer and peripheral boundaries, and verify rotation and letterbox mapping and consent revocation. Hardware acceptance stays open and no guest was started. [Qualification matrix](QUALIFICATION_MATRIX.csv)
+
+## 29 November 2026 — encrypted offline cold backup
+
+The pilot encrypts a bounded stopped-volume file to an operator-approved certificate. Recovery requires the trusted ciphertext pin, source instance and base image digest and publishes only a new file after authenticated decryption and content verification. Local fixtures cover round-trip bytes, tampering, scope mismatch, interrupted staging and no-clobber behavior. Guest backup and restore remain `NOT_RUN`. [Cold backup guide](COLD_BACKUP.md)
