@@ -30,6 +30,8 @@ import com.cyclone.open.ui.DraftReviewPanel
 import com.cyclone.open.ui.GlassPanel
 import com.cyclone.open.ui.OpenGlass
 import com.cyclone.open.ui.OperationHistoryPanel
+import com.cyclone.open.ui.VolumeRecoveryNotice
+import com.cyclone.open.ui.label
 import com.cyclone.open.ui.DraftHealthPanel
 import com.cyclone.open.ui.PhoneProfileCard
 import com.cyclone.open.ui.ReferenceChoices
@@ -67,7 +69,10 @@ private fun OpenScreen(activity: ComponentActivity, controller: OpenRegistryView
     val draftHealth by controller.draftHealth.collectAsState()
     val backups by controller.backups.collectAsState()
     val history by controller.history.collectAsState()
+    val recovery by controller.recovery.collectAsState()
     val busy = operation.busy
+    val savingStage = if (busy) history?.lastOrNull { it.status == RunStatus.STARTED && it.stages.isNotEmpty() }
+        ?.stages?.lastOrNull() else null
     var page by rememberSaveable { mutableStateOf(Page.PHONES) }
     var switchError by remember { mutableStateOf<String?>(null) }
     val error = operation.error ?: switchError
@@ -164,6 +169,11 @@ private fun OpenScreen(activity: ComponentActivity, controller: OpenRegistryView
                     item { DraftHealthPanel(phone, draftHealth) }
                 }
                 item { OperationHistoryPanel(history) }
+                if (recovery.hasWork) item { GlassPanel {
+                    Text("Draft storage recovery", style = MaterialTheme.typography.titleLarge)
+                    VolumeRecoveryNotice(recovery)
+                    if (recovery.deferred > 0) TextButton(enabled = !busy, onClick = controller::refresh) { Text("Retry storage checks") }
+                } }
                 item { GlassPanel {
                     Text("Quick access", style = MaterialTheme.typography.titleLarge)
                     Text("Add Cyclone Open in Android Quick Settings for each Android user.", color = muted)
@@ -171,6 +181,10 @@ private fun OpenScreen(activity: ComponentActivity, controller: OpenRegistryView
             } else if(r==null){item{Text("Registry unavailable or loading.",color=muted)}}
             else when(page) {
                 Page.PHONES -> {
+                    if (recovery.hasWork) item { GlassPanel {
+                        VolumeRecoveryNotice(recovery)
+                        TextButton(onClick = { page = Page.HEALTH }) { Text("Review recovery") }
+                    } }
                     item { GlassPanel(selected=r.selected==HOST_ID) {
                         Text("PHYSICAL HOST",color=mint,fontSize=11.sp,fontWeight=FontWeight.Bold)
                         Text(Build.MODEL,fontSize=24.sp,fontWeight=FontWeight.SemiBold)
@@ -263,7 +277,9 @@ private fun OpenScreen(activity: ComponentActivity, controller: OpenRegistryView
             dismiss = { auroraOpen = false },
             openAndroidHome = { auroraOpen = false; returnHome() },
             selectDraft = { id -> auroraOpen = false; controller.select(id) },
-            interrupted = history?.lastOrNull()?.status == RunStatus.INTERRUPTED
+            interrupted = history?.lastOrNull()?.status == RunStatus.INTERRUPTED,
+            recovery = recovery,
+            openOperations = { auroraOpen = false; page = Page.HEALTH }
         )
     }
     val d=dialog
@@ -309,6 +325,9 @@ private fun OpenScreen(activity: ComponentActivity, controller: OpenRegistryView
             }
             if (error != null) {
                 Text(error, color = MaterialTheme.colorScheme.error)
+            }
+            if ((d == DialogKind.CREATE || d == DialogKind.RESTORE) && savingStage != null) {
+                Text(savingStage.label(), color = muted)
             }
         }},
         dismissButton={TextButton(enabled=!busy,onClick={

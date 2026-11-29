@@ -88,3 +88,7 @@ Build #12 passed on `3fadc9e70dd76b61f5e6e665411affcf020ce2e2`. The verified arc
 - Build #17 passed at `033de525555e73082111e4b1d05f9497e823436c` with the eight Python tests, 22 JVM tests, 31 Android 15 emulator tests, both force-stop phases and zero lint errors. The report archive digests matched. The owner signing secret was unavailable. [Build #17](https://github.com/premiumcentraal-boop/Cyclone-Open/actions/runs/46174663182) · [Instrumentation](https://github.com/premiumcentraal-boop/Cyclone-Open/actions/runs/46174663182/artifacts/15275495955)
 
 Runtime Doctor now inspects the selected draft's private directory and persisted image read grant without provisioning a volume or reading image contents. It clears the displayed facts when a different draft is selected. The Android tests exercise selected-target scope and verify the panel distinguishes a missing directory from a held grant. Guest disks and trusted image manifests remain separate checks.
+
+## 29 November 2026 — draft stages and startup recovery
+
+Draft creation and restore record approval validation, profile storage preparation and registry publication stages. Recovery records the final observed stage for interrupted operations without promoting them to success. The storage journal independently reports retained committed volumes, cleared unfinished preparations and checks deferred to preserve unexpected data. The gallery and Aurora link to recovery details in Runtime Doctor. [Source provenance](UPSTREAM.md#coverage-checklist)

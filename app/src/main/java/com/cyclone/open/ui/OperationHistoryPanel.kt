@@ -4,9 +4,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import com.cyclone.open.core.ControllerAction
+import com.cyclone.open.core.DraftStage
 import com.cyclone.open.core.LifecycleRun
 import com.cyclone.open.core.RunReason
 import com.cyclone.open.core.RunStatus
+import com.cyclone.open.core.VolumeRecovery
 
 @Composable
 internal fun OperationHistoryPanel(history: List<LifecycleRun>?) = GlassPanel {
@@ -16,6 +18,7 @@ internal fun OperationHistoryPanel(history: List<LifecycleRun>?) = GlassPanel {
         history.isEmpty() -> Text("No operations recorded.", color = OpenGlass.Muted)
         else -> history.takeLast(8).asReversed().forEach { run ->
             Text("${run.action.label()} · ${run.status.label()}")
+            run.stages.lastOrNull()?.let { Text("Last stage · ${it.label()}", color = OpenGlass.Muted) }
             val reason = when (run.reason) {
                 RunReason.NONE -> null
                 RunReason.STORAGE_FULL -> "Available storage was insufficient."
@@ -27,6 +30,19 @@ internal fun OperationHistoryPanel(history: List<LifecycleRun>?) = GlassPanel {
             reason?.let { Text(it, color = OpenGlass.Muted) }
         }
     }
+}
+
+internal fun DraftStage.label() = when (this) {
+    DraftStage.VALIDATING_APPROVAL -> "Checking approval"
+    DraftStage.PREPARING_VOLUME -> "Preparing profile storage"
+    DraftStage.PUBLISHING_DRAFT -> "Saving draft to the registry"
+}
+
+@Composable
+internal fun VolumeRecoveryNotice(recovery: VolumeRecovery) {
+    if (recovery.retained > 0) Text("Saved draft volumes retained · ${recovery.retained}", color = OpenGlass.Muted)
+    if (recovery.cleared > 0) Text("Unfinished preparations cleared · ${recovery.cleared}", color = OpenGlass.Muted)
+    if (recovery.deferred > 0) Text("Storage checks still pending · ${recovery.deferred}", color = OpenGlass.Muted)
 }
 
 private fun ControllerAction.label() = when (this) {

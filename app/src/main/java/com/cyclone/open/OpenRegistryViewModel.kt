@@ -28,6 +28,7 @@ import com.cyclone.open.core.RegistryStore
 import com.cyclone.open.core.RegistryWriteException
 import com.cyclone.open.core.Rules
 import com.cyclone.open.core.RuntimeDoctor
+import com.cyclone.open.core.VolumeRecovery
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -62,12 +63,14 @@ internal class OpenRegistryViewModel(application: Application) : AndroidViewMode
     private val draftReview = MutableStateFlow<DraftReview?>(null)
     private val controllerObservation = MutableStateFlow<ControllerObservation?>(null)
     private val draftObservation = MutableStateFlow<DraftHealth?>(null)
+    private val volumeRecovery = MutableStateFlow(VolumeRecovery())
     val registry = store.committed
     val operation = operationState.asStateFlow()
     val catalog = catalogState.asStateFlow()
     val review = draftReview.asStateFlow()
     val hostObservation = controllerObservation.asStateFlow()
     val draftHealth = draftObservation.asStateFlow()
+    val recovery = volumeRecovery.asStateFlow()
     val backups = backupState.asStateFlow()
     val history = logBus.history
 
@@ -81,7 +84,7 @@ internal class OpenRegistryViewModel(application: Application) : AndroidViewMode
         } catch (_: CatalogUnavailableException) {
             CatalogState.Unavailable
         }
-        val current = volumes.open()
+        val current = volumes.open { volumeRecovery.value = it }
         images.reconcile()
         draftObservation.value = RuntimeDoctor.inspectDraft(current, profileStorage, images)
         backupState.value = savedBackups.list()
@@ -126,7 +129,9 @@ internal class OpenRegistryViewModel(application: Application) : AndroidViewMode
         val approved = draftReview.value ?: throw DraftReviewException("Review the draft before saving.")
         try {
             val action = if (restore) ControllerAction.RESTORE_DRAFT else ControllerAction.CREATE_DRAFT
-            logBus.track(action) { volumes.publishDraft(ReferenceCatalogReader.load(getApplication()), approved) }
+            logBus.track(action) { stage ->
+                volumes.publishDraft(ReferenceCatalogReader.load(getApplication()), approved, stage)
+            }
             clearDraftReview()
         } catch (error: DraftReviewException) {
             clearDraftReview()

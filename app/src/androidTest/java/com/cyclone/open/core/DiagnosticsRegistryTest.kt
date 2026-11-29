@@ -17,9 +17,8 @@ import java.util.UUID
 class DiagnosticsRegistryTest {
     @Test
     fun restartClosesOnlyUnfinishedRunsAndKeepsTypedFailureWithoutInput() = fixture { file ->
-        val before = DiagnosticsRegistry(file)
         val pending = UUID.randomUUID()
-        before.start(pending, ControllerAction.CREATE_DRAFT)
+        file.writeText("""{"schema":1,"runs":[{"id":"$pending","action":"CREATE_DRAFT","at":"2026-11-28T11:00:00Z","status":"STARTED","reason":"NONE"}]}""")
         val current = DiagnosticsRegistry(file) { Instant.parse("2026-11-28T12:00:00Z") }
         val bus = LogBus(current)
         bus.startProcess()
@@ -30,7 +29,23 @@ class DiagnosticsRegistryTest {
         assertEquals(listOf(RunStatus.INTERRUPTED, RunStatus.FAILED), history.map { it.status })
         assertEquals(listOf(RunReason.INTERRUPTED, RunReason.IO_FAILURE), history.map { it.reason })
         assertEquals(pending, history.first().id)
+        assertEquals(emptyList<DraftStage>(), history.first().stages)
         assertFalse(file.readText().contains("private filename"))
+    }
+
+    @Test
+    fun restartKeepsTheLastCheckpointWithoutPromotingItToSuccess() = fixture { file ->
+        val before = DiagnosticsRegistry(file)
+        val id = UUID.randomUUID()
+        before.start(id, ControllerAction.RESTORE_DRAFT)
+        before.checkpoint(id, DraftStage.VALIDATING_APPROVAL)
+        before.checkpoint(id, DraftStage.PREPARING_VOLUME)
+
+        val reopened = DiagnosticsRegistry(file)
+        reopened.recoverInterrupted()
+        val restored = reopened.history.value.orEmpty().single()
+        assertEquals(listOf(DraftStage.VALIDATING_APPROVAL, DraftStage.PREPARING_VOLUME), restored.stages)
+        assertEquals(RunStatus.INTERRUPTED, restored.status)
     }
 
     @Test
