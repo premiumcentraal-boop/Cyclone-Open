@@ -1,19 +1,6 @@
 # Cyclone Open engineering state
 
-Updated 28 November 2026.
-
-| Milestone | State | Evidence or blocker |
-| --- | --- | --- |
-| M00 · APK foundation | CI and artifact verified | The debug APK from build #3 matched its archive and APK checksums, source SHA, and debug signature. PR #1 is open. Pixel acceptance awaits an authorized connected device. |
-| M01 · Core hardening | CI verified | Android 15 CI verified restart, corruption handling, transaction recovery, activity recreation, and the image-grant contract. Injected `ENOSPC` and `EDQUOT` left committed data unchanged. |
-| M02 · Profile interface | In progress | Android 15 CI exercised the glass profile gallery, Aurora's host action, reduced-motion semantics, and image search. Manual TalkBack and font-scale checks remain. |
-| M03 · Runtime contract | In progress | The switch journal and generation checks pass fixtures. Runtime Doctor and Aurora expose bounded controller outcomes. Both guest adapters report `NOT_IMPLEMENTED`. |
-| M05 · Pixel feasibility | Blocked | This workspace has no connection to the owner's Pixel 8. Firmware, AVF access, and guest feasibility need device observations. |
-| M06 · Linux reference | Blocked | A launch plan can pin and recheck an approved artifact pair. The read-only preflight found an x86_64 host without `/dev/kvm`. No approved pair was supplied. Guest execution is `NOT_RUN`. |
-| M07 · Image repository | In progress | Offline plans bind local host and image bytes by SHA-256. Trusted publisher manifests, image distribution rights and runtime installation remain open. |
-| M13 · Reliability and data protection | In progress | Reviewed local draft restore and interrupted-controller diagnostics are implemented. Guest backup, recovery and isolation remain open. |
-| M14 · Ecosystem | Not run | Applicable Google Play distribution rights, target eligibility, and authorized workflows have no verified evidence. |
-| M15 · Reference catalog | In progress | The Pixel 7-class, Pixel 7a-class, Pixel 8-class and Galaxy S22-class references use sourced display facts and labelled draft recommendations. Actual guest capabilities remain unverified. |
+Updated 29 November 2026. The milestone table records all M00–M18 states and links to their evidence. [Milestone status](MILESTONES.md)
 
 The app manages the current host, draft configurations, and imported image references. Both guest runtimes report unavailable. Physical verification, security review, app compatibility, and Google Play licensing each have their own release gates.
 

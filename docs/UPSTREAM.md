@@ -32,6 +32,28 @@ The MIT components are pinned to `premiumcentraal-boop/Cyclone-Cloak` at `62a05e
 
 On 28 November 2026, Cloak `main` still pointed to the RC3 calm-glass merge `62a05e4a966119908125016211096983cb258529`. The connector returned no associated PR for that commit. Donor file bytes were matched to the pinned Git blob digests. Both donor repositories were used read-only. [Cloak merge](https://github.com/premiumcentraal-boop/Cyclone-Cloak/commit/62a05e4a966119908125016211096983cb258529)
 
+### Coverage checklist
+
+| Handoff item | Disposition | Source commit and license | Cyclone Open coverage |
+| --- | --- | --- | --- |
+| C0 · Source and evidence review (`RUNTIME-COVERAGE`, `CURRENT-STATE`) | Adapted | Cloak `62a05e4a966119908125016211096983cb258529`, MIT | Pinned source and artifact-specific evidence. Donor measurements apply to donor builds. |
+| C1 · Calm-glass theme, design components and `UI-CALM-GLASS` | Ported | Cloak `62a05e4a966119908125016211096983cb258529`, MIT · Cyclone `1ad783823c79960d9cc09935e8f46253c3823dcc`, proprietary, owner-authorized | `OpenGlass` and `GlassOptics` provide the theme, contrast and reduced motion. |
+| C2 · Faces, cards, gallery, sheets and screen composition | Adapted | Cloak `62a05e4a966119908125016211096983cb258529`, MIT · Cyclone `1ad783823c79960d9cc09935e8f46253c3823dcc`, proprietary, owner-authorized | `PhoneProfileGallery` and `Aurora` use Open's registry and distinguish selected drafts from the host. |
+| C3 · Device Factory and capability reference templates | Adapted | Cloak `62a05e4a966119908125016211096983cb258529`, MIT | Four virtual reference configurations. Open reviews public display facts and owns the draft sizing recommendations. |
+| C3 · Catalog Import Bridge and strict quality validation | Adapted | Cloak `62a05e4a966119908125016211096983cb258529`, MIT | `ReferenceCatalog`, `StrictJson`, bounded inputs and closed schemas. |
+| C3 · Cross-language validator parity and external catalog distribution | Deferred | Cloak `62a05e4a966119908125016211096983cb258529`, MIT | Bundled catalog tests run on Android. External catalog trust and cross-language vectors remain open. |
+| C4 · Phone editor, compatibility preview and creation review | Adapted | Cloak `62a05e4a966119908125016211096983cb258529`, MIT | `DraftReview` binds reference revision, image and backend before storage allocation. Runtime provisioning remains gated. |
+| C4 · Profile Operations Console | Adapted | Cloak `62a05e4a966119908125016211096983cb258529`, MIT | Reuses review, confirmation and retry with Open targets. A durable creation progress and recovery surface is still pending. |
+| C4 · `StrictJson`, `JsonDirectory`, `ProfileBackup` and interrupted storage recovery | Ported | Cloak `62a05e4a966119908125016211096983cb258529`, MIT · Forge `5113af4a84a6607b067b08566431c304c74f1776`, owner-authorized, no license file | Strict local settings backup and reviewed restore, AtomicFile registry, transactional profile volumes and restart recovery. |
+| C4 · `BindingRunJournal`, `LogBus` and `DiagnosticsRegistry` | Adapted | Cloak `62a05e4a966119908125016211096983cb258529`, MIT · Cyclone `1ad783823c79960d9cc09935e8f46253c3823dcc`, proprietary, owner-authorized | Bounded controller history and separate authoritative volume and switch journals. |
+| C5 · Root Doctor replacement and readiness cards | Adapted | Cloak `62a05e4a966119908125016211096983cb258529`, MIT | Runtime Doctor checks host observations and the selected draft's directory and image grant. Root modification is excluded. |
+| C6 · Play Surface Contract and ecosystem observations | Adapted | Cloak `62a05e4a966119908125016211096983cb258529`, MIT | Separates licensing, store functionality and certification. Authorized workflows still need evidence. |
+| C6 · Service Surface Isolation | Adapted | Cloak `62a05e4a966119908125016211096983cb258529`, MIT | Scoped freshness and independent A/B evidence checks. Actual isolation and peripheral revocation remain open. |
+| C7 · Companion synchronization, authenticated switching and guest sessions | Deferred | Cloak `62a05e4a966119908125016211096983cb258529`, MIT · Cyclone `1ad783823c79960d9cc09935e8f46253c3823dcc`, proprietary, owner-authorized | The host registry and generation guard are in place. Actual session integration needs an authorized runtime. |
+| C8 · Independent probe and evidence ledger | Adapted | Cloak `62a05e4a966119908125016211096983cb258529`, MIT | Offline observation and capture-digest validation across eight cases. Actual lab measurements are pending. |
+| Native/Zygisk, per-app identity, concealment, integrity and hook parity | Excluded | Cloak `62a05e4a966119908125016211096983cb258529`, MIT | The Open architecture uses typed runtime contracts and supported platform interfaces. |
+| Identity generation, cohort tuning and visibility rules | Excluded | Cloak `62a05e4a966119908125016211096983cb258529`, MIT | The catalog is confined to public reference facts. Open UUIDs scope controller records. |
+
 | Cyclone Open file | Source at the pinned revision | License | Changes | Tests |
 | --- | --- | --- | --- | --- |
 | `core/ReferenceCatalog.kt` | Cloak `docs/CATALOG-IMPORT-BRIDGE-V1.md`, blob `e4dff68d3e3d8916079ac67ec2f8f22e6525bc17`. Display inventory also checked against `catalog/device-factory-v1.json`, blob `310104bf3781d273b74760dcf8483c7755f69831`. | MIT for donor material | Adapts bounded parsing and provenance. Only a closed display and draft sizing schema enters the app. | `ReferenceCatalogReaderTest` |
