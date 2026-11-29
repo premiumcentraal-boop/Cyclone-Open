@@ -16,7 +16,7 @@ internal data class ControllerObservation(
     val availableStorageBytes: Long?,
     val thermalStatus: Int?,
     val observedAt: Instant,
-    val nativeWorkspace: NativeWorkspaceKind
+    val nativeWorkspace: NativeWorkspaceState
 )
 
 internal enum class DraftVolumeStatus { PRESENT, MISSING, UNKNOWN }

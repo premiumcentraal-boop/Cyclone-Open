@@ -43,8 +43,20 @@
       "depends_on": [
         "M03"
       ],
-      "status": "PARTIAL",
-      "evidence": "MILESTONES.md"
+      "status": "CI_VERIFIED",
+      "evidence": "MILESTONES.md",
+      "external_checks": [
+        {
+          "id": "EXT04A",
+          "status": "BLOCKED",
+          "unblock": "Provide an ADB-authorized Pixel 8 on its target firmware with Android multiple users enabled and owner consent to create or use a second full user. Exercise Android Settings, enter each user, and verify return and data isolation."
+        },
+        {
+          "id": "EXT04B",
+          "status": "BLOCKED",
+          "unblock": "Provide an owner-approved companion package and signing identity for the same Pixel, with permission to install in both users. Verify presence, app scope and the return handshake in each user."
+        }
+      ]
     },
     {
       "id": "M05",

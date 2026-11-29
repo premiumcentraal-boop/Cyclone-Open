@@ -37,13 +37,18 @@ internal fun RuntimeDoctorPanel(observation: ControllerObservation?, busy: Boole
             Text("Available host memory · ${formatBytes(observation.availableMemoryBytes)}")
             Text("Available profile storage · ${formatBytes(observation.availableStorageBytes)}")
             Text("Host thermal status · ${thermalLabel(observation.thermalStatus)}")
-            val workspace = when (observation.nativeWorkspace) {
+            val workspace = when (observation.nativeWorkspace.kind) {
                 NativeWorkspaceKind.SYSTEM_USER -> "System user"
                 NativeWorkspaceKind.MANAGED_PROFILE -> "Managed profile"
                 NativeWorkspaceKind.OTHER_USER -> "Secondary Android user"
                 NativeWorkspaceKind.UNKNOWN -> "Unknown"
             }
-            Text("Current native workspace · $workspace")
+            val availability = when (observation.nativeWorkspace.unlocked) {
+                true -> "Unlocked"
+                false -> "Locked"
+                null -> "Unlock state unknown"
+            }
+            Text("Current native workspace · $workspace · $availability")
             val feature = when (observation.virtualizationFeature) {
                 true -> "Advertised by Android"
                 false -> "Not advertised by Android"
