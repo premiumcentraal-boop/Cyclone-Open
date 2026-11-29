@@ -19,6 +19,7 @@ import com.cyclone.open.core.DraftReview
 import com.cyclone.open.core.ReferenceDeviceSpec
 import com.cyclone.open.core.ReferenceKey
 import com.cyclone.open.core.RuntimeKind
+import java.net.URI
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -47,10 +48,13 @@ internal fun DraftReviewPanel(review: DraftReview) {
     Text(review.request.name, style = MaterialTheme.typography.titleLarge)
     Text("${review.reference.label} · Virtual reference")
     Text("Display target ${display.widthPx} × ${display.heightPx} px · up to ${display.maxRefreshHz} Hz", color = OpenGlass.Muted)
+    val sources = listOf(display.dimensionsSource, display.refreshSource).map { URI(it).host }.distinct()
+    Text("Display sources · ${sources.joinToString()} · reviewed ${display.reviewedOn}", color = OpenGlass.Muted)
     Text("Suggested display density ${review.reference.suggested.densityDpi} dpi", color = OpenGlass.Muted)
     Text("Memory target ${review.request.memoryMiB} MiB", color = OpenGlass.Muted)
     val backend = if (review.request.backend == RuntimeKind.LOCAL_VM) "Local VM" else "Remote VM"
     Text("$backend · Guest backend unavailable")
+    Text("Runtime compatibility · Not run", color = OpenGlass.Muted)
     Text("${review.image.name} · Android ${review.image.androidVersion}")
     Text("Image checksum recorded at import. Publisher and boot checks remain pending.", color = OpenGlass.Muted)
     Text("Saving prepares private profile storage. Guest start remains unavailable.", color = OpenGlass.Muted)

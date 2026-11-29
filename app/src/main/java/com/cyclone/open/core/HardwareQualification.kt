@@ -8,8 +8,14 @@ internal enum class HardwareBackend { PIXEL_AVF, CUTTLEFISH, STOCK_ANDROID }
 internal enum class HardwareFact { BOOT, FRAME_INPUT, ACCELERATED_GRAPHICS, ENCODE, DECODE, AUDIO, CAMERA, MIC, LOCATION }
 internal enum class HardwareValue { OBSERVED_SUPPORTED, OBSERVED_UNSUPPORTED }
 
-internal data class HardwareScope(val backend: HardwareBackend, val instance: UUID, val buildDigest: String, val generation: Long) {
-    init { require(Rules.digest(buildDigest) == buildDigest && generation >= 0) }
+internal data class HardwareScope(
+    val backend: HardwareBackend, val instance: UUID, val buildDigest: String, val generation: Long, val imageDigest: String?
+) {
+    init {
+        require(Rules.digest(buildDigest) == buildDigest && generation >= 0)
+        if (backend == HardwareBackend.STOCK_ANDROID) require(imageDigest == null)
+        else require(imageDigest != null && Rules.digest(imageDigest) == imageDigest)
+    }
 }
 
 internal data class HardwareObservation(

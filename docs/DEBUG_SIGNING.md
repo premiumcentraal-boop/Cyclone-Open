@@ -29,3 +29,5 @@ CI includes the exact source SHA, APK digest, certificate verification, package 
 Check `APK_SIGNER_SHA256` in two successive CI artifacts, then verify both APKs with `apksigner verify --print-certs`. The signer must match across artifacts. To test an update, use an authorized emulator or test handset. Install the first APK, create persistent test data, update with `adb install -r`, and check that the data survives.
 
 Existing artifacts signed before this setup may have different certificates. Android rejects those as in-place updates across signing identities. Keep installed data and use an approved backup or migration procedure if an existing installation needs to cross that boundary. This key is for Cyclone Open debug CI only.
+
+The controller emulator records same-candidate reinstall and uninstall in `install-evidence/`. Registry data is checked after reinstall; package removal is checked after uninstall. Owner-key continuity across different APK versions remains a separate release check.

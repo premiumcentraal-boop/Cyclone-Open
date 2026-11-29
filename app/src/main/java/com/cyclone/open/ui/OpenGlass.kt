@@ -65,7 +65,8 @@ internal object OpenGlass {
         surfaceVariant = Color(0xFF283647),
         onSurfaceVariant = Color(0xFFBDC9D4),
         outlineVariant = Color(0xFF526373),
-        secondary = Color(0xFFBECBE9)
+        secondary = Color(0xFFBECBE9), secondaryContainer = Color(0xFF2E4946), onSecondaryContainer = Color(0xFFE1FAF2),
+        primaryContainer = Color(0xFF2A5550), onPrimaryContainer = Color(0xFFE1FAF2)
     )
     private val light = lightColorScheme(
         primary = Color(0xFF17584B), onPrimary = Color.White,
@@ -73,7 +74,8 @@ internal object OpenGlass {
         background = Color(0xFFF1F5F7), onBackground = Color(0xFF1D2A33),
         surface = Color(0xFFF9FCFC), onSurface = Color(0xFF1D2A33),
         surfaceVariant = Color(0xFFE3EBF0), onSurfaceVariant = Color(0xFF475762),
-        outlineVariant = Color(0xFF879CA8), secondary = Color(0xFF344F77)
+        outlineVariant = Color(0xFF879CA8), secondary = Color(0xFF344F77),
+        secondaryContainer = Color(0xFFD8EBE6), onSecondaryContainer = Color(0xFF123B34)
     )
 
     @Composable
