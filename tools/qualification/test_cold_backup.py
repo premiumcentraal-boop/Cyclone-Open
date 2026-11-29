@@ -1,6 +1,7 @@
 import errno
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -60,6 +61,7 @@ class ColdBackupTest(unittest.TestCase):
             self.recover(pin=file_digest(self.archive))
         self.assertFalse(self.target.exists())
         self.assertEqual([], list(self.root.glob(".backup-stage-*")))
+
     def test_quota_and_disk_full_preserve_previous_files_and_archive(self):
         other = self.root / "committed.img"
         other.write_bytes(b"retain")
@@ -78,3 +80,25 @@ class ColdBackupTest(unittest.TestCase):
         self.assertEqual([], list(self.root.glob(".backup-stage-*")))
         self.recover()
         self.assertEqual(self.source.read_bytes(), self.target.read_bytes())
+
+    def test_abrupt_writer_exit_leaves_no_committed_target_and_releases_lock(self):
+        program = """
+import os
+from pathlib import Path
+import sys
+from cold_backup import atomic_output
+
+with atomic_output(Path(sys.argv[1])) as output:
+    output.write(b"Interrupted restore fixture")
+    output.flush()
+    os.fsync(output.fileno())
+    os._exit(86)
+"""
+        result = subprocess.run([sys.executable, "-B", "-c", program, self.target], cwd=Path(__file__).parent, timeout=15)
+        self.assertEqual(86, result.returncode)
+        self.assertFalse(self.target.exists())
+        self.assertEqual(1, len(list(self.root.glob(".backup-stage-*"))))
+        self.recover()
+        self.assertEqual([], list(self.root.glob(".backup-stage-*")))
+        self.assertEqual(self.source.read_bytes(), self.target.read_bytes())
+        self.assertEqual(self.pin, file_digest(self.archive))

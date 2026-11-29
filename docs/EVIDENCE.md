@@ -196,3 +196,7 @@ Build #37 passed both CI jobs for the enhanced native workspace adapter at `50a2
 ## 29 November 2026 — viewer input and Aurora escape
 
 Aurora revokes active guest input before launching Android Home and confirms host routing separately. In-flight display confirmation cannot bind a new guest session during host escape. A typed pointer route maps coordinates and checks the active session, device, generation and sequence before local enqueue. The software test repeats 100 fixture switches and rejects stale, out-of-frame and replayed input. Live frames, audio, frozen-guest measurements and real switch trials remain external.
+
+## 29 November 2026 — backup process recovery
+
+In addition to the authenticated restore and disk-full fixtures, a child process exits abruptly after syncing private staged bytes without publishing the target. The next process takes the lock, cleans and syncs abandoned staging, and restores the original encrypted archive to a new file with exact bytes. Host files and archived bytes are preserved. Guest rollback and soak remain external. [Cold backup scope](COLD_BACKUP.md)

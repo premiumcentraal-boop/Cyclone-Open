@@ -168,7 +168,19 @@
         "M12"
       ],
       "status": "PARTIAL",
-      "evidence": "MILESTONES.md"
+      "evidence": "MILESTONES.md",
+      "external_checks": [
+        {
+          "id": "EXT13A",
+          "status": "BLOCKED",
+          "unblock": "Provide a qualified guest with an owner-approved disposable persistent volume, approved encryption recipient and isolated restore target. Stop the guest, verify a real cold backup and restore, then test approved image update and rollback with app data preserved."
+        },
+        {
+          "id": "EXT13B",
+          "status": "BLOCKED",
+          "unblock": "Provide the same qualified runtime and a scheduled host outage window with owner-approved workloads and durable telemetry. Measure crash and host reboot recovery and complete the 24-hour and 168-hour soak runs."
+        }
+      ]
     },
     {
       "id": "M14",

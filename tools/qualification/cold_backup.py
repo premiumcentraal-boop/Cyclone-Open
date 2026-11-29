@@ -43,12 +43,16 @@ def atomic_output(path: Path):
     descriptor = os.open(path.parent / ".cold-backup.lock", os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
     try:
         fcntl.flock(descriptor, fcntl.LOCK_EX)
+        removed = False
         for entry in path.parent.iterdir():
             if STAGING_NAME.fullmatch(entry.name):
                 saved = entry.lstat()
                 if not stat.S_ISREG(saved.st_mode) or saved.st_uid != os.getuid() or saved.st_mode & 0o077:
                     raise ValueError("Unexpected staged file was preserved.")
                 entry.unlink()
+                removed = True
+        if removed:
+            sync_directory(path.parent)
         with publish_new_file(path) as output:
             yield output
     finally:
