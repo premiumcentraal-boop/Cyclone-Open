@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import com.cyclone.open.core.DraftReview
 import com.cyclone.open.core.ReferenceDeviceSpec
 import com.cyclone.open.core.ReferenceKey
+import com.cyclone.open.core.ReferenceMatch
 import com.cyclone.open.core.RuntimeKind
 import java.net.URI
 
@@ -43,7 +44,7 @@ internal fun ReferenceChoices(
 }
 
 @Composable
-internal fun DraftReviewPanel(review: DraftReview) {
+internal fun DraftReviewPanel(review: DraftReview, compatibility: ReferenceMatch = ReferenceMatch.NOT_RUN) {
     val display = review.reference.display
     Text(review.request.name, style = MaterialTheme.typography.titleLarge)
     Text("${review.reference.label} · Virtual reference")
@@ -54,7 +55,15 @@ internal fun DraftReviewPanel(review: DraftReview) {
     Text("Memory target ${review.request.memoryMiB} MiB", color = OpenGlass.Muted)
     val backend = if (review.request.backend == RuntimeKind.LOCAL_VM) "Local VM" else "Remote VM"
     Text("$backend · Guest backend unavailable")
-    Text("Runtime compatibility · Not run", color = OpenGlass.Muted)
+    val compatibilityLabel = when (compatibility) {
+        ReferenceMatch.NOT_RUN -> "Not run"
+        ReferenceMatch.STALE -> "Observation is stale"
+        ReferenceMatch.DISPLAY_LIMIT -> "Observed resolution is below the reference"
+        ReferenceMatch.REFRESH_LIMIT -> "Observed refresh is below the reference"
+        ReferenceMatch.MEMORY_LIMIT -> "Available memory is below the draft target"
+        ReferenceMatch.OBSERVED_MATCH -> "Observed mode meets the draft targets"
+    }
+    Text("Runtime compatibility · $compatibilityLabel", color = OpenGlass.Muted)
     Text("${review.image.name} · Android ${review.image.androidVersion}")
     Text("Image checksum recorded at import. Publisher and boot checks remain pending.", color = OpenGlass.Muted)
     Text("Saving prepares private profile storage. Guest start remains unavailable.", color = OpenGlass.Muted)
