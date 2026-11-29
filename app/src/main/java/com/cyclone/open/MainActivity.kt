@@ -28,6 +28,7 @@ import com.cyclone.open.ui.AuroraSheet
 import com.cyclone.open.ui.DraftImagePicker
 import com.cyclone.open.ui.DraftReviewPanel
 import com.cyclone.open.ui.GlassPanel
+import com.cyclone.open.ui.LiveControlPanel
 import com.cyclone.open.ui.OpenGlass
 import com.cyclone.open.ui.OperationHistoryPanel
 import com.cyclone.open.ui.VolumeRecoveryNotice
@@ -36,6 +37,7 @@ import com.cyclone.open.ui.DraftHealthPanel
 import com.cyclone.open.ui.PhoneProfileCard
 import com.cyclone.open.ui.ReferenceChoices
 import com.cyclone.open.ui.RuntimeDoctorPanel
+import com.cyclone.open.ui.SettingsPanel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -45,7 +47,13 @@ private val mint = OpenGlass.Mint
 private val bg = OpenGlass.Background
 private val panel = OpenGlass.Panel
 private val muted = OpenGlass.Muted
-private enum class Page { PHONES, IMAGES, HEALTH }
+private enum class Page(val label: String, val title: String, val icon: String) {
+    PHONES("Phones", "Your phones", "▣"),
+    LIVE("Live", "Live control", "▷"),
+    IMAGES("Images", "Image library", "↓"),
+    HEALTH("Health", "Node health", "◉"),
+    SETTINGS("Settings", "App settings", "⚙")
+}
 private enum class DialogKind { CREATE, RESTORE, REMOVE_BACKUP, RENAME, REMOVE_PHONE, REMOVE_IMAGE, IMPORT }
 
 class MainActivity : ComponentActivity() {
@@ -86,6 +94,7 @@ private fun OpenScreen(activity: ComponentActivity, controller: OpenRegistryView
     var imageId by rememberSaveable { mutableStateOf("") }
     var referenceId by rememberSaveable { mutableStateOf("") }
     var imageQuery by rememberSaveable { mutableStateOf("") }
+    var phoneQuery by rememberSaveable { mutableStateOf("") }
     var uri by rememberSaveable { mutableStateOf<Uri?>(null) }
     var auroraOpen by rememberSaveable { mutableStateOf(false) }
     var restoreTarget by rememberSaveable { mutableStateOf<String?>(null) }
@@ -146,11 +155,10 @@ private fun OpenScreen(activity: ComponentActivity, controller: OpenRegistryView
         },
         bottomBar={ NavigationBar(containerColor=panel) {
             Page.entries.forEach { p ->
-                val label=when(p){Page.PHONES->"Phones";Page.IMAGES->"Images";Page.HEALTH->"Health"}
                 NavigationBarItem(selected=page==p,onClick={
                     page=p
                     if (p == Page.HEALTH) controller.refreshHealth()
-                },icon={Text(when(p){Page.PHONES->"▣";Page.IMAGES->"↓";Page.HEALTH->"◉"},Modifier.clearAndSetSemantics { },fontSize=22.sp)},label={Text(label)})
+                }, icon = { Text(p.icon, Modifier.clearAndSetSemantics { }, fontSize = 22.sp) }, label = { Text(p.label) })
             }
         }}
     ) { padding ->
@@ -158,12 +166,22 @@ private fun OpenScreen(activity: ComponentActivity, controller: OpenRegistryView
         LazyColumn(modifier=Modifier.fillMaxSize().padding(padding),contentPadding=PaddingValues(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 88.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
             item {
                 Text("CYCLONE  /  OPEN",color=mint,fontWeight=FontWeight.SemiBold,letterSpacing=2.sp,fontSize=12.sp)
-                Text(when(page){Page.PHONES->"Your phones";Page.IMAGES->"Image library";Page.HEALTH->"Node health"},fontSize=32.sp,fontWeight=FontWeight.Bold)
+                Text(page.title,fontSize=32.sp,fontWeight=FontWeight.Bold)
                 Text("Android-first · Alpha 1",color=muted)
             }
             if(error!=null)item{GlassPanel { Text(error,color=MaterialTheme.colorScheme.error); TextButton(enabled = !busy, onClick={switchError=null;controller.refresh()}){Text("Reload registry")} }}
             operation.notice?.let { notice -> item { Text(notice, color = mint) } }
-            if (page == Page.HEALTH) {
+            if (page == Page.LIVE) {
+                item {
+                    val selectedDraft = r?.phones?.firstOrNull { it.id == r.selected }
+                    LiveControlPanel(selectedDraft, openAurora = { auroraOpen = true }, openHealth = {
+                        page = Page.HEALTH
+                        controller.refreshHealth()
+                    })
+                }
+            } else if (page == Page.SETTINGS) {
+                item { SettingsPanel() }
+            } else if (page == Page.HEALTH) {
                 item { RuntimeDoctorPanel(hostObservation, busy, controller::refreshHealth) }
                 r?.phones?.firstOrNull { it.id == r.selected }?.let { phone ->
                     item { DraftHealthPanel(phone, draftHealth) }
@@ -216,7 +234,13 @@ private fun OpenScreen(activity: ComponentActivity, controller: OpenRegistryView
                             TextButton(enabled = !busy, onClick = controller::refresh) { Text("Retry catalog") }
                         }
                     }
-                    items(r.phones,key={it.id}){ p ->
+                    if (r.phones.isNotEmpty()) item {
+                        OutlinedTextField(value = phoneQuery, onValueChange = { phoneQuery = it },
+                            modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("Search phone drafts") })
+                    }
+                    val matching = r.phones.filter { it.name.contains(phoneQuery.trim(), ignoreCase = true) }
+                    if (r.phones.isNotEmpty() && matching.isEmpty()) item { Text("No matching phone drafts.", color = muted) }
+                    items(matching,key={it.id}){ p ->
                         PhoneProfileCard(
                             p, r.images.first { it.id == p.imageId }.androidVersion, r.selected == p.id, busy,
                             onSelect = { controller.select(p.id) },
@@ -266,7 +290,7 @@ private fun OpenScreen(activity: ComponentActivity, controller: OpenRegistryView
                         }
                     }}
                 }
-                Page.HEALTH -> Unit
+                Page.LIVE, Page.HEALTH, Page.SETTINGS -> Unit
             }
             if(busy)item{LinearProgressIndicator(modifier=Modifier.fillMaxWidth());Text("Working…",color=muted)}
         }

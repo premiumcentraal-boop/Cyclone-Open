@@ -8,7 +8,7 @@ Baseline for 29 November 2026 is the exact PR #7 head `435a4438b6d00b8c4c1110d19
 | --- | --- | --- | --- |
 | M00 | Preserve green APK baseline | CI_VERIFIED | Original build #3 APK archive, SHA and signer verified. Owner-signed update and physical install pending. [Baseline](EVIDENCE.md#28-november-2026--m00--b001-baseline-verification) |
 | M01 | Core hardening | CI_VERIFIED | Android registry, grants, corruption, activity recreation, force-stop, transaction and disk-full checks passed. [Registry evidence](EVIDENCE.md#28-november-2026--m01-registry-and-document-grants) |
-| M02 | Premium interface | PARTIAL | Glass gallery, search, Aurora and accessibility semantics pass CI. The five-destination shell and manual TalkBack review remain open. [UI evidence](EVIDENCE.md#28-november-2026--profile-gallery-and-aurora) |
+| M02 | Premium interface | PARTIAL | The five-destination shell includes a searchable gallery, disconnected Live Control and local settings. Screenshot and manual TalkBack review remain open. [UI evidence](EVIDENCE.md#29-november-2026--controller-destinations) |
 | M03 | Typed lifecycle and runtime | PARTIAL | Typed switch phases, persisted lease and negative tests exist. Broader lifecycle and session contracts remain open. [Journal evidence](EVIDENCE.md#28-november-2026--m03-typed-switch-journal) |
 | M04 | Native workspace | NOT_RUN | Current host opens Android user settings. The scoped adapter and authorized two-user test remain open. [State](STATE.md) |
 | M05 | Pixel feasibility | BLOCKED_HARDWARE | Needs an ADB-authorized Pixel 8, observable firmware support and a supported AVF capability test. [Lab plan](RUNTIME_QUALIFICATION.md) |
