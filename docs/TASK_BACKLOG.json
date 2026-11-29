@@ -26,7 +26,14 @@
         "M01"
       ],
       "status": "CI_VERIFIED",
-      "evidence": "MILESTONES.md"
+      "evidence": "MILESTONES.md",
+      "external_checks": [
+        {
+          "id": "EXT02A",
+          "status": "BLOCKED",
+          "unblock": "Provide an authorized controller device with TalkBack enabled and an approved build. Verify host escape, navigation, focus order and large text on the target firmware."
+        }
+      ]
     },
     {
       "id": "M03",
@@ -65,14 +72,28 @@
         "M00"
       ],
       "status": "BLOCKED_HARDWARE",
-      "evidence": "MILESTONES.md"
+      "evidence": "MILESTONES.md",
+      "external_checks": [
+        {
+          "id": "EXT05A",
+          "status": "BLOCKED",
+          "unblock": "Provide an ADB-authorized Pixel 8 on the target firmware and permission to run the read-only AVF probe and the firmware-supported Linux VM capability test. Report actual feature, permission, memory and thermal observations."
+        }
+      ]
     },
     {
       "id": "M06",
       "title": "Linux full Android reference",
       "depends_on": [],
       "status": "BLOCKED_HARDWARE",
-      "evidence": "MILESTONES.md"
+      "evidence": "MILESTONES.md",
+      "external_checks": [
+        {
+          "id": "EXT06A",
+          "status": "BLOCKED",
+          "unblock": "Provide an authorized Linux host with usable KVM, writable persistent storage, private ADB and viewer endpoints, and a matched approved AOSP Cuttlefish host package and guest image for its ABI. Record actual framework boot, launcher, input, network, persistence and resource baseline."
+        }
+      ]
     },
     {
       "id": "M07",
@@ -82,7 +103,14 @@
         "M03"
       ],
       "status": "CI_VERIFIED",
-      "evidence": "MILESTONES.md"
+      "evidence": "MILESTONES.md",
+      "external_checks": [
+        {
+          "id": "EXT07A",
+          "status": "BLOCKED",
+          "unblock": "Provide owner-approved publisher trust, a signed release catalog, applicable distribution rights and patch policy, exact official artifacts and authorization to activate them on the qualified backends."
+        }
+      ]
     },
     {
       "id": "M08",
@@ -93,7 +121,14 @@
         "M07"
       ],
       "status": "BLOCKED_HARDWARE",
-      "evidence": "MILESTONES.md"
+      "evidence": "MILESTONES.md",
+      "external_checks": [
+        {
+          "id": "EXT08A",
+          "status": "BLOCKED",
+          "unblock": "Provide an ADB-authorized Pixel 8 with an approved full-Android AVF launch interface and matching signed ARM64 image. Boot the Android framework and verify the launcher, private disk, display and manual input."
+        }
+      ]
     },
     {
       "id": "M09",
@@ -125,7 +160,7 @@
         "M03",
         "M08 OR M09"
       ],
-      "status": "PARTIAL",
+      "status": "CI_VERIFIED",
       "evidence": "MILESTONES.md",
       "external_checks": [
         {
@@ -147,7 +182,14 @@
         "M10"
       ],
       "status": "BLOCKED_HARDWARE",
-      "evidence": "MILESTONES.md"
+      "evidence": "MILESTONES.md",
+      "external_checks": [
+        {
+          "id": "EXT11A",
+          "status": "BLOCKED",
+          "unblock": "Provide a qualified real guest with the reviewed GPU and encoder/decoder path and authorized media workload. Measure acceleration, frame timing, codec behavior, resource use and thermal limits for each backend."
+        }
+      ]
     },
     {
       "id": "M12",
@@ -157,7 +199,14 @@
         "M11"
       ],
       "status": "BLOCKED_HARDWARE",
-      "evidence": "MILESTONES.md"
+      "evidence": "MILESTONES.md",
+      "external_checks": [
+        {
+          "id": "EXT12A",
+          "status": "BLOCKED",
+          "unblock": "Provide a qualified guest and owner-approved host camera, microphone, audio and location access. Verify visible consent, actual data delivery, denial and revocation on the scoped guest session."
+        }
+      ]
     },
     {
       "id": "M13",
@@ -167,7 +216,7 @@
         "M10",
         "M12"
       ],
-      "status": "PARTIAL",
+      "status": "CI_VERIFIED",
       "evidence": "MILESTONES.md",
       "external_checks": [
         {
@@ -237,7 +286,14 @@
         "M10"
       ],
       "status": "BLOCKED_HARDWARE",
-      "evidence": "MILESTONES.md"
+      "evidence": "MILESTONES.md",
+      "external_checks": [
+        {
+          "id": "EXT16A",
+          "status": "BLOCKED",
+          "unblock": "Provide an owner-authorized stock Android device, reviewed firmware and an approved private adapter connection. Verify actual status, manual control, hardware capability and genuine-device labels."
+        }
+      ]
     },
     {
       "id": "M17",
@@ -246,7 +302,19 @@
         "applicable mandatory gates"
       ],
       "status": "PARTIAL",
-      "evidence": "MILESTONES.md"
+      "evidence": "MILESTONES.md",
+      "external_checks": [
+        {
+          "id": "EXT17A",
+          "status": "BLOCKED",
+          "unblock": "Configure the existing CYCLONE_OPEN_DEBUG_KEYSTORE_B64 secret with the owner-controlled Cyclone Open key. Supply two owner-approved com.cyclone.open APKs signed by that certificate with increasing version codes, exact-head verification reports and a reviewer-signed release manifest. Verify install, preserved app data after update, and uninstall on authorized target firmware."
+        },
+        {
+          "id": "EXT17B",
+          "status": "BLOCKED",
+          "unblock": "Provide a qualified runtime with the exact APK, image, backend and firmware evidence, closure of applicable external gates, an approved security review and explicit owner authorization to publish."
+        }
+      ]
     },
     {
       "id": "M18",
