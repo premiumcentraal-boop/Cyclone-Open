@@ -150,6 +150,7 @@ jobs:
               "$adb" shell am force-stop com.cyclone.open
             fi
           done
+          bash .github/scripts/check-native-workspaces.sh "$adb" workspace-evidence "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -160,6 +161,7 @@ jobs:
             emulator.log
             restart-*.log
             ui-evidence/
+            workspace-evidence/
       - name: Remove the CI debug signing key
         if: always() && env.CYCLONE_OPEN_CI_KEYSTORE != ''
         run: rm -f -- "$CYCLONE_OPEN_CI_KEYSTORE"
