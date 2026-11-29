@@ -1,0 +1,4 @@
+<resources>
+    <bool name="open_light_bars">false</bool>
+    <color name="open_window">#10151B</color>
+</resources>

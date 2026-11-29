@@ -1,7 +1,9 @@
 package com.cyclone.open.ui
 
 import androidx.activity.compose.setContent
+import android.graphics.Bitmap
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -9,19 +11,24 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.ViewModelProvider
 import com.cyclone.open.core.DraftGrantStatus
 import com.cyclone.open.core.DraftHealth
 import com.cyclone.open.core.DraftRequest
@@ -30,6 +37,8 @@ import com.cyclone.open.core.DraftVolumeStatus
 import com.cyclone.open.core.ReferenceCatalogReader
 import com.cyclone.open.core.Registry
 import com.cyclone.open.MainActivity
+import com.cyclone.open.OpenRegistryViewModel
+import com.cyclone.open.OpenScreen
 import com.cyclone.open.core.ImageRecord
 import com.cyclone.open.core.PhoneRecord
 import com.cyclone.open.core.RuntimeKind
@@ -37,6 +46,7 @@ import com.cyclone.open.core.VolumeRecovery
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import java.io.File
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -73,6 +83,53 @@ class OpenProfileUiTest {
         compose.onNodeWithText("Node health").assertIsDisplayed()
         compose.activityRule.scenario.recreate()
         compose.onNodeWithText("Node health").assertIsDisplayed()
+    }
+
+    @Test
+    fun compactLightControllerDestinationsRemainReachableAtLargeFontScale() {
+        themedController(dark = false, widthDp = 320, fontScale = 1.5f)
+        for ((destination, title) in listOf(
+            "Images" to "Image library", "Health" to "Node health", "Settings" to "App settings",
+            "Phones" to "Your phones", "Live" to "Live control"
+        )) {
+            compose.onNodeWithText(destination).assertIsDisplayed().performClick().assertIsSelected()
+            compose.onNodeWithText(title).assertIsDisplayed()
+        }
+        compose.onNodeWithText("No guest connected").assertIsDisplayed()
+        saveScreenshot("light-320dp-150pct-live.png")
+    }
+
+    @Test
+    fun darkControllerRetainsHostEscape() {
+        themedController(dark = true, widthDp = 360, fontScale = 1f)
+        compose.onNodeWithText("Live").performClick()
+        compose.onNodeWithText("Open Aurora").performClick()
+        compose.onNodeWithText("Return to Android Home").assertIsDisplayed()
+        compose.onNodeWithText("Close").performClick()
+        saveScreenshot("dark-360dp-100pct-live.png")
+    }
+
+    private fun themedController(dark: Boolean, widthDp: Int, fontScale: Float) {
+        val activity = compose.activity
+        val controller = ViewModelProvider(activity)[OpenRegistryViewModel::class.java]
+        compose.runOnUiThread {
+            activity.setContent {
+                val density = LocalDensity.current
+                CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
+                    OpenGlass.Theme(darkTheme = dark) {
+                        Column(Modifier.widthIn(max = widthDp.dp).fillMaxHeight().testTag("Controller viewport")) {
+                            OpenScreen(activity, controller)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun saveScreenshot(name: String) {
+        val directory = File(compose.activity.filesDir, "ui-evidence").apply { mkdirs() }
+        val bitmap = compose.onNodeWithTag("Controller viewport").captureToImage().asAndroidBitmap()
+        File(directory, name).outputStream().use { check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)) }
     }
 
     @Test

@@ -132,6 +132,11 @@ jobs:
           done
           gradle --no-daemon :app:connectedDebugAndroidTest \
             -Pandroid.testInstrumentationRunnerArguments.notAnnotation=com.cyclone.open.core.ProcessRestartCase
+          mkdir -p ui-evidence
+          for shot in light-320dp-150pct-live.png dark-360dp-100pct-live.png; do
+            "$adb" exec-out run-as com.cyclone.open cat "files/ui-evidence/$shot" > "ui-evidence/$shot"
+            test -s "ui-evidence/$shot"
+          done
           "$adb" install -r -t app/build/outputs/apk/debug/app-debug.apk
           "$adb" install -r -t app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
           for phase in beforeForceStop afterForceStop; do
@@ -154,6 +159,7 @@ jobs:
             app/build/outputs/androidTest-results/
             emulator.log
             restart-*.log
+            ui-evidence/
       - name: Remove the CI debug signing key
         if: always() && env.CYCLONE_OPEN_CI_KEYSTORE != ''
         run: rm -f -- "$CYCLONE_OPEN_CI_KEYSTORE"

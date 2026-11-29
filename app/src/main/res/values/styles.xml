@@ -1,8 +1,11 @@
 <resources>
     <style name="OpenTheme" parent="android:style/Theme.Material.NoActionBar">
-        <item name="android:windowLightStatusBar">false</item>
-        <item name="android:windowLightNavigationBar">false</item>
-        <item name="android:windowBackground">#10151B</item>
+        <item name="android:windowLightStatusBar">@bool/open_light_bars</item>
+        <item name="android:windowLightNavigationBar">@bool/open_light_bars</item>
+        <item name="android:windowBackground">@color/open_window</item>
+        <item name="android:forceDarkAllowed">false</item>
         <item name="android:colorAccent">#A8E5D2</item>
     </style>
+    <bool name="open_light_bars">true</bool>
+    <color name="open_window">#F1F5F7</color>
 </resources>

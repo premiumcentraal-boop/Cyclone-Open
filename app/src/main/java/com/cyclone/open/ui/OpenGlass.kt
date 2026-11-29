@@ -21,6 +21,7 @@ import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -28,9 +29,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -50,25 +53,31 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
 internal object OpenGlass {
-    val Mint = Color(0xFFA8E5D2)
-    val Background = Color(0xFF10151B)
-    val Panel = Color(0xFF202B35)
-    val Ink = Color(0xFFEAF5F1)
-    val Muted = Color(0xFFBDC9D4)
-    private val colors = darkColorScheme(
-        primary = Mint,
+    val Mint: Color @Composable get() = MaterialTheme.colorScheme.primary
+    val Muted: Color @Composable get() = MaterialTheme.colorScheme.onSurfaceVariant
+    private val dark = darkColorScheme(
+        primary = Color(0xFFA8E5D2),
         onPrimary = Color(0xFF122D26),
-        background = Background,
-        onBackground = Ink,
-        surface = Panel,
-        onSurface = Ink,
+        background = Color(0xFF10151B),
+        onBackground = Color(0xFFEAF5F1),
+        surface = Color(0xFF202B35),
+        onSurface = Color(0xFFEAF5F1),
         surfaceVariant = Color(0xFF283647),
-        onSurfaceVariant = Muted,
+        onSurfaceVariant = Color(0xFFBDC9D4),
+        outlineVariant = Color(0xFF526373),
         secondary = Color(0xFFBECBE9)
+    )
+    private val light = lightColorScheme(
+        primary = Color(0xFF17584B), onPrimary = Color.White,
+        primaryContainer = Color(0xFFC9EBE1), onPrimaryContainer = Color(0xFF123B34),
+        background = Color(0xFFF1F5F7), onBackground = Color(0xFF1D2A33),
+        surface = Color(0xFFF9FCFC), onSurface = Color(0xFF1D2A33),
+        surfaceVariant = Color(0xFFE3EBF0), onSurfaceVariant = Color(0xFF475762),
+        outlineVariant = Color(0xFF879CA8), secondary = Color(0xFF344F77)
     )
 
     @Composable
-    fun Theme(content: @Composable () -> Unit) {
+    fun Theme(darkTheme: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
         val resolver = LocalContext.current.contentResolver
         val setting = Settings.Global.ANIMATOR_DURATION_SCALE
         fun reducedMotion() = Settings.Global.getFloat(resolver, setting, 1f) == 0f
@@ -80,8 +89,11 @@ internal object OpenGlass {
             resolver.registerContentObserver(Settings.Global.getUriFor(setting), false, observer)
             onDispose { resolver.unregisterContentObserver(observer) }
         }
+        val colors = if (darkTheme) dark else light
         CompositionLocalProvider(LocalReducedMotion provides reduceMotion) {
-            MaterialTheme(colorScheme = colors, content = content)
+            MaterialTheme(colorScheme = colors) {
+                CompositionLocalProvider(LocalContentColor provides colors.onSurface, content = content)
+            }
         }
     }
 }
@@ -102,10 +114,11 @@ internal fun GlassPanel(
         label = "Selection highlight"
     )
     val accent = lerp(OpenGlass.Mint.copy(alpha = restShine * .36f), OpenGlass.Mint, shine)
+    val colors = MaterialTheme.colorScheme
     Column(
         modifier.fillMaxWidth()
-            .background(Brush.linearGradient(listOf(Color(0xFF293843), OpenGlass.Panel, OpenGlass.Background)), shape)
-            .border(1.dp, Brush.linearGradient(listOf(accent, Color(0xFF3D4C57))), shape)
+            .background(Brush.linearGradient(listOf(colors.surfaceVariant, colors.surface, colors.background)), shape)
+            .border(1.dp, Brush.linearGradient(listOf(accent, colors.outlineVariant)), shape)
             .padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
         content = content
