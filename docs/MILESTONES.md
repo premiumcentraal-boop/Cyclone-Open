@@ -1,0 +1,27 @@
+# Milestone status
+
+Baseline for 29 November 2026 is the exact PR #7 head `435a4438b6d00b8c4c1110d19d31bac1202287fb`. Build #18 passed with 22 JVM tests, eight Python tests, 33 Android 15 emulator tests and both force-stop phases. Physical acceptance and guest execution remain `NOT_RUN`. [Build #18](https://github.com/premiumcentraal-boop/Cyclone-Open/actions/runs/46175197936)
+
+`CI_VERIFIED` closes the milestone at its source and CI scope. `PARTIAL` records usable implementation with unmet gates. `BLOCKED_HARDWARE` records a required device or host that is unavailable. `NOT_RUN` records work with no implementation evidence. The qualification matrix tracks individual tests and the machine-readable backlog tracks dependencies. [Qualification matrix](QUALIFICATION_MATRIX.csv) · [Backlog](TASK_BACKLOG.json)
+
+| ID | Milestone | Status | Evidence and remaining gate |
+| --- | --- | --- | --- |
+| M00 | Preserve green APK baseline | CI_VERIFIED | Original build #3 APK archive, SHA and signer verified. Owner-signed update and physical install pending. [Baseline](EVIDENCE.md#28-november-2026--m00--b001-baseline-verification) |
+| M01 | Core hardening | CI_VERIFIED | Android registry, grants, corruption, activity recreation, force-stop, transaction and disk-full checks passed. [Registry evidence](EVIDENCE.md#28-november-2026--m01-registry-and-document-grants) |
+| M02 | Premium interface | PARTIAL | Glass gallery, search, Aurora and accessibility semantics pass CI. The five-destination shell and manual TalkBack review remain open. [UI evidence](EVIDENCE.md#28-november-2026--profile-gallery-and-aurora) |
+| M03 | Typed lifecycle and runtime | PARTIAL | Typed switch phases, persisted lease and negative tests exist. Broader lifecycle and session contracts remain open. [Journal evidence](EVIDENCE.md#28-november-2026--m03-typed-switch-journal) |
+| M04 | Native workspace | NOT_RUN | Current host opens Android user settings. The scoped adapter and authorized two-user test remain open. [State](STATE.md) |
+| M05 | Pixel feasibility | BLOCKED_HARDWARE | Needs an ADB-authorized Pixel 8, observable firmware support and a supported AVF capability test. [Lab plan](RUNTIME_QUALIFICATION.md) |
+| M06 | Linux Android reference | BLOCKED_HARDWARE | The workspace has no KVM. Needs an authorized KVM host and a matched AOSP artifact pair. [Measured preflight](CUTTLEFISH_REFERENCE.md) |
+| M07 | Image repository | PARTIAL | External references and offline pins check bytes. Trusted manifests, managed storage, quota and update policy remain open. [Image pins](RUNTIME_QUALIFICATION.md) |
+| M08 | Local graphical Android guest | BLOCKED_HARDWARE | Needs a confirmed full-Android backend on the Pixel, a matching image and a working display and input path. [Lab plan](RUNTIME_QUALIFICATION.md) |
+| M09 | Remote VM adapter | NOT_RUN | Remote application adapter and authenticated transport remain open. Cuttlefish launch planning is available. [Lab plan](RUNTIME_QUALIFICATION.md) |
+| M10 | Viewer and Aurora | PARTIAL | Android Home and draft navigation are accessible through Aurora. Guest surfaces, input transport and verified switch trials remain open. [Aurora evidence](EVIDENCE.md#28-november-2026--profile-gallery-and-aurora) |
+| M11 | GPU and media | BLOCKED_HARDWARE | Offline observation schema exists. Needs a real guest, renderer, encoder and measured performance. [Lab plan](RUNTIME_QUALIFICATION.md) |
+| M12 | Virtual hardware | BLOCKED_HARDWARE | Needs a real guest and verified camera, microphone, audio and revocation tests. [Matrix](QUALIFICATION_MATRIX.csv) |
+| M13 | Reliability and data protection | PARTIAL | Local settings backup and recovery passed. Encrypted guest cold backups, reboot recovery and soak remain open. [Backup evidence](EVIDENCE.md#28-november-2026--deferred-cloak-ports) |
+| M14 | Licensing and compatibility | PARTIAL | Independent readiness gates and the offline assessor exist. Distribution rights, authorized test targets and real application measurements remain open. [Lab plan](RUNTIME_QUALIFICATION.md) |
+| M15 | Reference catalog | PARTIAL | Four virtual references carry sourced display facts. Runtime compatibility and actual capabilities remain open. [Provenance](UPSTREAM.md#operation-diagnostics-and-additional-references) |
+| M16 | Genuine physical backend | BLOCKED_HARDWARE | Needs an authorized stock phone and actual connection and control evidence. [Matrix](QUALIFICATION_MATRIX.csv) |
+| M17 | Release engineering | PARTIAL | CI has exact-head checks and owner-secret signing support. A stable owner key, update acceptance, security review and production evidence remain open. [CI signing](DEBUG_SIGNING.md) |
+| M18 | Optional scale and economy | NOT_RUN | Depends on a qualified premium backend and measured cost and tenant isolation. [Backlog](TASK_BACKLOG.json) |
