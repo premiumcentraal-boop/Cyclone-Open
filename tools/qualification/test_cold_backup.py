@@ -1,7 +1,9 @@
+import errno
 from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 from uuid import uuid4
 
 from cold_backup import export, restore
@@ -58,3 +60,21 @@ class ColdBackupTest(unittest.TestCase):
             self.recover(pin=file_digest(self.archive))
         self.assertFalse(self.target.exists())
         self.assertEqual([], list(self.root.glob(".backup-stage-*")))
+    def test_quota_and_disk_full_preserve_previous_files_and_archive(self):
+        other = self.root / "committed.img"
+        other.write_bytes(b"retain")
+        with self.assertRaisesRegex(ValueError, "quota"):
+            restore(self.archive, self.target, self.certificate, self.key, self.pin, self.instance, self.base, quota=1)
+
+        def fail_after_partial_write(source, output, size):
+            output.write(source.read(min(size, 16)))
+            raise OSError(errno.ENOSPC, "fixture disk full")
+
+        with patch("cold_backup.copy_exact", side_effect=fail_after_partial_write), self.assertRaises(OSError):
+            self.recover()
+        self.assertFalse(self.target.exists())
+        self.assertEqual(b"retain", other.read_bytes())
+        self.assertEqual(self.pin, file_digest(self.archive))
+        self.assertEqual([], list(self.root.glob(".backup-stage-*")))
+        self.recover()
+        self.assertEqual(self.source.read_bytes(), self.target.read_bytes())

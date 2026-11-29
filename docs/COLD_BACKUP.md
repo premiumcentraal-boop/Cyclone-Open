@@ -19,4 +19,4 @@ python3 -B tools/qualification/cold_backup.py restore \
   --base-image-sha256 BASE_IMAGE_SHA256
 ```
 
-Restore authenticates the archive, validates its scope and checks the volume digest before publishing. Private staging is removed on error. Reopening the private directory recovers interrupted staging under a lock. CI uses synthetic data and short-lived test certificates. Actual runtime quiescence, guest restore, power-loss recovery, image rollback and soak tests still require lab evidence. [Qualification matrix](QUALIFICATION_MATRIX.csv)
+Restore authenticates the archive, validates its scope and checks the volume digest before publishing. Use `--quota-bytes` for the target budget. The tool checks that budget and available disk space before writing volume bytes. Private staging is removed on error. Reopening the private directory recovers interrupted staging under a lock. CI uses synthetic data and short-lived test certificates. Actual runtime quiescence, guest restore, power-loss recovery, image rollback and soak tests still require lab evidence. [Qualification matrix](QUALIFICATION_MATRIX.csv)

@@ -154,3 +154,7 @@ The host image repository adds publisher-signed HTTPS sources, bounded range res
 ## 29 November 2026 — paired-node client and disconnect recovery
 
 The client pins the HTTPS peer certificate alongside platform trust validation. A short-lived tenant-scoped grant stays out of the protocol body. The reply must repeat the exact request and carry valid display proof for attachment. A disconnect invalidates only the active matching display. JVM fixtures exercise wrong-tenant grants, reply scope and late disconnect callbacks. No production node is paired. [Node protocol](REMOTE_SESSION_PROTOCOL.md)
+
+## 29 November 2026 — restore storage admission
+
+The cold-file restore checks signed archive metadata, the target quota and actual free space before copying volume bytes. An injected `ENOSPC` after partial writes leaves the original archive and committed file untouched. The same archive restores successfully on retry. Guest-volume recovery and soak tests remain open. [Cold backup](COLD_BACKUP.md)
