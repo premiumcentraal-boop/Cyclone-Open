@@ -147,6 +147,8 @@ Build #29 passed both jobs at `72c629762cf93f14f17209a0795d60ab11027e4f`. This v
 
 The dedicated CI emulator test checks whether the system image supports a second full Android user. When supported, it installs the controller and test packages into that user, checks private file isolation, switches back, and verifies the original data. A single-user emulator produces an explicit `NOT_RUN` report. Physical settings navigation, an authorized companion and all guest execution remain open.
 
+Build #30 reported capability for four Android users and passed the three isolated setup, switch and return phases. The verified artifact contains `CI_EMULATOR_VERIFIED`. [Exact CI](https://github.com/premiumcentraal-boop/Cyclone-Open/actions/runs/46218663473) · [Native evidence](https://github.com/premiumcentraal-boop/Cyclone-Open/actions/runs/46218663473/artifacts/15292533207)
+
 ## 29 November 2026 — signed image downloads
 
 The host image repository adds publisher-signed HTTPS sources, bounded range resume, a minimum patch policy and quota checks before final immutable publication. Local tests exercise an interrupted response, correct resume, malformed ranges, rejected cleartext and duplicate publication. The controller screenshot step captures after reinstall and checks PNG signatures before upload.
@@ -158,3 +160,7 @@ The client pins the HTTPS peer certificate alongside platform trust validation. 
 ## 29 November 2026 — restore storage admission
 
 The cold-file restore checks signed archive metadata, the target quota and actual free space before copying volume bytes. An injected `ENOSPC` after partial writes leaves the original archive and committed file untouched. The same archive restores successfully on retry. Guest-volume recovery and soak tests remain open. [Cold backup](COLD_BACKUP.md)
+
+## 29 November 2026 — app workflow coverage
+
+The offline app workflow assessor validates catalog and runtime scope, distinct package, version and action combinations and pinned captures. Local fixtures cover a full set of 100 cases, incomplete evidence and duplicate definitions or captures. Guest execution, Google Play rights, and certification remain `NOT_RUN`. [App workflow scope](ECOSYSTEM_QUALIFICATION.md#app-workflow-coverage)
