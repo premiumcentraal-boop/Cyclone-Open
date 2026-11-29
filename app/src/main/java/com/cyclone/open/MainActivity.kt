@@ -4,7 +4,6 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -129,8 +128,9 @@ private fun OpenScreen(activity: ComponentActivity, controller: OpenRegistryView
         if (chosen != null && id != null) controller.restoreImageAccess(id, chosen)
     }
     fun nativeSettings() {
-        try { activity.startActivity(Intent("android.settings.USER_SETTINGS")) }
-        catch(_:Exception) { activity.startActivity(Intent(Settings.ACTION_SETTINGS)) }
+        if (NativeWorkspaceBridge.open(activity) == NativeSettingsResult.UNAVAILABLE) {
+            switchError = "Android settings could not be opened on this device."
+        }
     }
     fun returnHome() = scope.launch {
         try {

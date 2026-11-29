@@ -96,3 +96,7 @@ Draft creation and restore record approval validation, profile storage preparati
 ## 29 November 2026 — controller destinations
 
 The five-destination app shell adds Live Control and Settings. Live Control reports no guest connection and offers host-owned Aurora and runtime readiness. Settings shows local data handling, motion behavior and the actual bundled MIT notice. The Phones gallery filters drafts by name. Screenshot review, manual TalkBack and a real viewer remain open.
+
+## 29 November 2026 — runtime and native workspace boundaries
+
+The switch coordinator requires matching display evidence after the initial frame and input path agree. Its in-process input broker validates device, generation, session ID, expiry and sequence. Process restart and uncertain guest switches return to the host without reusing an earlier guest lease. The production guest adapters remain unavailable. Runtime Doctor identifies the current Android user kind. A typed Android-owned settings handoff has an explicit fallback and exposes no privileged provisioning. Actual two-user switching, isolation and capability measurement remain open.

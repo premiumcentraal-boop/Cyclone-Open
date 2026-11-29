@@ -19,13 +19,15 @@ internal class AtomicSwitchJournal(base: File) : SwitchJournal {
     override fun read(): SwitchState {
         try {
             val bytes = try {
-                file.readFully()
+                file.openRead().use { StrictJson.readBytes(it, 4 * 1024) }
             } catch (error: FileNotFoundException) {
                 val base = file.baseFile
                 if (base.exists() || File(base.path + ".bak").exists()) throw error
                 return SwitchState()
             }
-            val json = JSONObject(bytes.toString(Charsets.UTF_8))
+            val text = StrictJson.text(bytes)
+            StrictJson.check(text)
+            val json = JSONObject(text)
             require(json.get("schema") == 1)
             val pending = if (json.has("pending")) json.getJSONObject("pending").let {
                 SwitchOperation(lease(it.getJSONObject("lease")), SwitchStage.valueOf(it.getString("stage")))

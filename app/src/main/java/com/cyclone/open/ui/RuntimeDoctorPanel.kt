@@ -18,6 +18,7 @@ import com.cyclone.open.core.DraftGrantStatus
 import com.cyclone.open.core.DraftHealth
 import com.cyclone.open.core.DraftVolumeStatus
 import com.cyclone.open.core.GateStatus
+import com.cyclone.open.core.NativeWorkspaceKind
 import com.cyclone.open.core.PhoneRecord
 import com.cyclone.open.core.QualificationGate
 import com.cyclone.open.core.RuntimeDoctor
@@ -36,6 +37,13 @@ internal fun RuntimeDoctorPanel(observation: ControllerObservation?, busy: Boole
             Text("Available host memory · ${formatBytes(observation.availableMemoryBytes)}")
             Text("Available profile storage · ${formatBytes(observation.availableStorageBytes)}")
             Text("Host thermal status · ${thermalLabel(observation.thermalStatus)}")
+            val workspace = when (observation.nativeWorkspace) {
+                NativeWorkspaceKind.SYSTEM_USER -> "System user"
+                NativeWorkspaceKind.MANAGED_PROFILE -> "Managed profile"
+                NativeWorkspaceKind.OTHER_USER -> "Secondary Android user"
+                NativeWorkspaceKind.UNKNOWN -> "Unknown"
+            }
+            Text("Current native workspace · $workspace")
             val feature = when (observation.virtualizationFeature) {
                 true -> "Advertised by Android"
                 false -> "Not advertised by Android"

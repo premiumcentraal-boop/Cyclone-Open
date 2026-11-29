@@ -10,6 +10,7 @@ package com.cyclone.open.core
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
+import java.util.UUID
 
 internal data class PhoneTarget(val id: String, val kind: RuntimeKind) {
     init {
@@ -29,10 +30,15 @@ internal data class GenerationLease(val target: PhoneTarget, val generation: Lon
 
 internal enum class SwitchStage { PREFLIGHT, PREPARE, CONFIRM }
 
-internal enum class SwitchFailure { NOT_IMPLEMENTED, WRONG_TARGET, STALE_GENERATION, TIMEOUT, INTERRUPTED }
+internal enum class SwitchFailure { NOT_IMPLEMENTED, WRONG_TARGET, STALE_GENERATION, DISPLAY_UNVERIFIED, TIMEOUT, INTERRUPTED }
+
+/** Emitted by a verified viewer transport after the first frame and input path agree. */
+internal data class DisplayProof(val lease: GenerationLease, val sessionId: UUID, val firstFrameSequence: Long) {
+    init { require(lease.target.kind != RuntimeKind.HOST && firstFrameSequence > 0) }
+}
 
 internal sealed interface RuntimeStepResult {
-    data class Verified(val lease: GenerationLease) : RuntimeStepResult
+    data class Verified(val lease: GenerationLease, val display: DisplayProof? = null) : RuntimeStepResult
     data class Rejected(val reason: SwitchFailure) : RuntimeStepResult
 }
 
@@ -63,7 +69,8 @@ internal class ProfileSwitchCoordinator(
     private val runtimeFor: (RuntimeKind) -> PhoneRuntime = { kind ->
         if (kind == RuntimeKind.HOST) HostRuntime else UnavailableRuntime(kind)
     },
-    private val deadlineMillis: Long = 5_000
+    private val deadlineMillis: Long = 5_000,
+    private val sessions: SessionBroker = SessionBroker()
 ) {
     private val mutex = Mutex()
 
@@ -75,25 +82,39 @@ internal class ProfileSwitchCoordinator(
         val lease = GenerationLease(target, generation)
         val runtime = runtimeFor(target.kind)
         val reserved = previous.copy(generation = generation, lastFailure = null)
+        sessions.revoke()
         val result = withTimeoutOrNull(deadlineMillis) { execute(reserved, lease, runtime) }
             ?: RuntimeStepResult.Rejected(SwitchFailure.TIMEOUT)
         val completed = when (result) {
             is RuntimeStepResult.Verified -> reserved.copy(active = result.lease)
-            is RuntimeStepResult.Rejected -> reserved.copy(lastFailure = result.reason)
+            is RuntimeStepResult.Rejected -> reserved.copy(active = safeHost(reserved), lastFailure = result.reason)
         }
         journal.write(completed)
+        (result as? RuntimeStepResult.Verified)?.display?.let { sessions.bind(it, ttlMillis = 60_000) }
         result
     }
 
     suspend fun accepts(lease: GenerationLease): Boolean = mutex.withLock {
         val state = journal.read()
-        state.pending == null && state.active == lease
+        state.pending == null && state.active == lease &&
+            (lease.target.kind == RuntimeKind.HOST || sessions.isActive(lease))
     }
+
+    suspend fun acceptsInput(envelope: InputEnvelope): Boolean = mutex.withLock {
+        val state = journal.read()
+        state.pending == null && state.active == envelope.lease && sessions.accept(envelope)
+    }
+
+    private fun safeHost(state: SwitchState): GenerationLease = if (state.active.target == PhoneTarget.Host) {
+        state.active
+    } else GenerationLease(PhoneTarget.Host, state.generation)
 
     private fun recoverLocked(): SwitchState {
         val state = journal.read()
-        if (state.pending == null) return state
-        return state.copy(pending = null, lastFailure = SwitchFailure.INTERRUPTED).also(journal::write)
+        val current = state.active.target.kind == RuntimeKind.HOST || sessions.isActive(state.active)
+        if (state.pending == null && current) return state
+        sessions.revoke()
+        return state.copy(active = safeHost(state), pending = null, lastFailure = SwitchFailure.INTERRUPTED).also(journal::write)
     }
 
     private suspend fun execute(
@@ -108,9 +129,14 @@ internal class ProfileSwitchCoordinator(
                 is RuntimeStepResult.Verified -> {
                     if (result.lease.target != lease.target) return RuntimeStepResult.Rejected(SwitchFailure.WRONG_TARGET)
                     if (result.lease.generation != lease.generation) return RuntimeStepResult.Rejected(SwitchFailure.STALE_GENERATION)
+                    if (stage == SwitchStage.CONFIRM) {
+                        if (lease.target.kind == RuntimeKind.HOST) return RuntimeStepResult.Verified(lease)
+                        if (result.display?.lease != lease) return RuntimeStepResult.Rejected(SwitchFailure.DISPLAY_UNVERIFIED)
+                        return result
+                    }
                 }
             }
         }
-        return RuntimeStepResult.Verified(lease)
+        error("The switch must end with a confirmation stage.")
     }
 }
