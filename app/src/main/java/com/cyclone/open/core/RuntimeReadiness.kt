@@ -19,6 +19,35 @@ internal enum class QualificationGate {
 internal enum class QualificationOutcome { PASSED, FAILED, DEGRADED, UNSUPPORTED }
 
 internal enum class GateStatus { NOT_RUN, UNKNOWN, SUPPORTED, DEGRADED, BLOCKED, UNSUPPORTED, STALE }
+internal enum class PlayPermission { DISTRIBUTION_APPROVED, QUALIFICATION_ONLY, AOSP_ONLY, DENIED }
+
+/** A reviewed rights decision. Only an authorized licensing workflow may supply this record. */
+internal data class PlayAuthorization(
+    val backend: RuntimeKind,
+    val imageDigest: String,
+    val backendBuildDigest: String,
+    val authorityEvidenceDigest: String,
+    val permission: PlayPermission,
+    val reviewedAt: Instant,
+    val validUntil: Instant
+) {
+    init {
+        require(backend != RuntimeKind.HOST && validUntil.isAfter(reviewedAt))
+        require(listOf(imageDigest, backendBuildDigest, authorityEvidenceDigest).all { Rules.digest(it) == it })
+    }
+
+    fun status(scope: GuestScope?, now: Instant): GateStatus = when {
+        scope == null || now.isBefore(reviewedAt) -> GateStatus.UNKNOWN
+        backend != scope.backend || imageDigest != scope.imageDigest || backendBuildDigest != scope.backendBuildDigest ||
+            !now.isBefore(validUntil) -> GateStatus.STALE
+        else -> when (permission) {
+            PlayPermission.DISTRIBUTION_APPROVED -> GateStatus.SUPPORTED
+            PlayPermission.QUALIFICATION_ONLY -> GateStatus.DEGRADED
+            PlayPermission.AOSP_ONLY -> GateStatus.UNSUPPORTED
+            PlayPermission.DENIED -> GateStatus.BLOCKED
+        }
+    }
+}
 
 internal data class GuestScope(
     val instanceId: String,
@@ -69,8 +98,12 @@ internal fun runtimeReadiness(
     availability: BackendAvailability,
     scope: GuestScope?,
     evidence: GuestQualification?,
-    now: Instant
+    now: Instant,
+    playAuthorization: PlayAuthorization? = null
 ): RuntimeReadiness = RuntimeReadiness(availability, QualificationGate.entries.associateWith { gate ->
+    if (gate == QualificationGate.PLAY_LICENSING) {
+        return@associateWith playAuthorization?.status(scope, now) ?: GateStatus.NOT_RUN
+    }
     val outcome = evidence?.outcomes?.get(gate) ?: return@associateWith GateStatus.NOT_RUN
     when {
         scope == null || now.isBefore(evidence.observedAt) -> GateStatus.UNKNOWN
